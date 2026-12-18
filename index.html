@@ -389,7 +389,7 @@ html{-webkit-text-size-adjust:100%}
   <p class="dica" style="margin:10px 0 0">O botão do WhatsApp envia só texto. Para mandar com fotos, baixe o PDF e anexe na conversa (no celular, use Compartilhar PDF).</p></div>
 </section>
 
-<section id="lixo"><div class="card"><h2>Lixeira</h2><p class="dica">Tudo o que você exclui (produtos, vendas, lançamentos de estoque, clientes e lançamentos do Fiado, proprietários e anos do histórico) fica aqui. Toque em <b>Recuperar</b> para adicionar de volta ao sistema.</p><div id="lixoLista"></div><button class="b d" id="lixoVazio" hidden style="margin-top:12px">Esvaziar lixeira</button></div></section>
+<section id="lixo"><div class="card"><h2>Lixeira</h2><p class="dica">Tudo o que você exclui (produtos, vendas, lançamentos de estoque, clientes e lançamentos do Fiado, proprietários e anos do histórico) fica aqui. Toque em <b>Recuperar</b> para adicionar de volta ao sistema.</p><input id="buscaLixo" type="search" placeholder="🔎 Buscar na lixeira (nome, tipo ou data)" autocomplete="off" style="margin-bottom:10px"><div id="lixoLista"></div><button class="b d" id="lixoVazio" hidden style="margin-top:12px">Esvaziar lixeira</button></div></section>
 <section id="pgdia"><div id="pgdiaBox"></div></section>
 <section id="cfg">
  <div class="card"><h2>Loja</h2><label>Nome da loja (aparece nos relatórios)<input id="loja"></label>
@@ -514,9 +514,9 @@ let pgSel='din';const PGN={din:'Dinheiro',pix:'Pix',cre:'Crédito',deb:'Débito'
 function rPgDia(){const mes=dkey(Date.now()).slice(0,7),oc=!!db.cfg.oculto,v=n=>oc?'R$ •••••':R(n),L=lcVendData(mes,pgSel),fat=L.reduce((a,x)=>a+x.fat,0),luc=L.reduce((a,x)=>a+x.luc,0),nv=L.filter(x=>!x.so).length,D={};
  L.forEach(x=>{const k=x.d.slice(0,10);(D[k]=D[k]||{f:0,l:0,n:0});D[k].f+=x.fat;D[k].l+=x.luc;if(!x.so)D[k].n++});
  const sem=['dom','seg','ter','qua','qui','sex','sáb'],ks=Object.keys(D).sort().reverse();
- $('#pgdiaBox').innerHTML=`<div class="hero"><button class="eye" id="eye4" type="button" aria-label="${oc?'Mostrar':'Ocultar'} valores">${EYE}${oc?'<path d="M3 3l18 18"/>':''}</svg></button><div class="h-l">${PGN[pgSel].toUpperCase()} · MÊS</div><div class="h-v">${v(fat)}</div><div class="h-s">${nv} ${nv==1?'venda':'vendas'}</div><div class="h-c"><div><span>Vendido</span><b>${v(fat)}</b></div><div><span>Lucro</span><b>${v(luc)}</b></div></div></div><div class="card pgd"><h2>Dias do mês</h2>${ks.length?ks.map(k=>{const [y,m,d]=k.split('-'),w=sem[new Date(+y,+m-1,+d).getDay()];return `<div class="pgd-r"><div><b>${d}/${m}</b><small>${w} · ${D[k].n} ${D[k].n==1?'venda':'vendas'}</small></div><div><b>${v(D[k].f)}</b><small class="g">lucro ${v(D[k].l)}</small></div></div>`}).join(''):'<p class="dica">Nenhuma venda neste mês nesta forma de pagamento.</p>'}</div>`;
- $('#eye4').onclick=()=>{db.cfg.oculto=!db.cfg.oculto;save();rPgDia()}}
-function abrePg(id){pgSel=id;window.pgTit=PGN[id]+' · dias do mês';show('pgdia')}
+ $('#pgdiaBox').innerHTML=`<div class="hero"><button class="eye" id="eye4" type="button" aria-label="${oc?'Mostrar':'Ocultar'} valores">${EYE}${oc?'<path d="M3 3l18 18"/>':''}</svg></button><div class="h-l">${PGN[pgSel].toUpperCase()} · MÊS</div><div class="h-v">${v(fat)}</div><div class="h-s">${nv} ${nv==1?'venda':'vendas'}</div><div class="h-c"><div><span>Vendido</span><b>${v(fat)}</b></div><div><span>Lucro</span><b>${v(luc)}</b></div></div></div><div class="card pgd"><h2>Dias do mês</h2>${ks.length?'<input id="buscaPg" type="search" placeholder="🔎 Buscar dia (ex.: 12/12 ou sex)" autocomplete="off" style="margin:0 0 10px" value="'+esc(window.qPg||'')+'">'+ks.map(k=>{const [y,m,d]=k.split('-'),w=sem[new Date(+y,+m-1,+d).getDay()];return `<div class="pgd-r"><div><b>${d}/${m}</b><small>${w} · ${D[k].n} ${D[k].n==1?'venda':'vendas'}</small></div><div><b>${v(D[k].f)}</b><small class="g">lucro ${v(D[k].l)}</small></div></div>`}).join(''):'<p class="dica">Nenhuma venda neste mês nesta forma de pagamento.</p>'}</div>`;
+ $('#eye4').onclick=()=>{db.cfg.oculto=!db.cfg.oculto;save();rPgDia()};bq('buscaPg','#pgdiaBox','.pgd-r')}
+function abrePg(id){pgSel=id;window.qPg='';window.pgTit=PGN[id]+' · dias do mês';show('pgdia')}
 function rPgResumo(){const mes=dkey(Date.now()).slice(0,7),oc=!!db.cfg.oculto,v=n=>oc?'R$ •••••':R(n),L=lcVendData(mes,'all'),fat=L.reduce((a,x)=>a+x.fat,0),luc=L.reduce((a,x)=>a+x.luc,0),nv=L.filter(x=>!x.so).length,fi=L.some(x=>x.p=='fia');
  const T=[['din','Dinheiro'],['pix','Pix'],['cre','Crédito'],['deb','Débito']].map(([id,n])=>{const G=L.filter(x=>id=='din'?(x.p=='din'||!['pix','cre','deb','fia'].includes(x.p)):x.p==id);return `<div class="pgq" data-pg="${id}" role="button" tabindex="0" style="cursor:pointer"><span>${n}</span><b>${v(G.reduce((a,x)=>a+x.fat,0))}</b><small>lucro ${v(G.reduce((a,x)=>a+x.luc,0))}</small></div>`}).join('');
  $('#pgBox').innerHTML=`<div class="hero"><button class="eye" id="eye3" type="button" aria-label="${oc?'Mostrar':'Ocultar'} valores">${EYE}${oc?'<path d="M3 3l18 18"/>':''}</svg></button><div class="h-l">VENDIDO NO MÊS</div><div class="h-v">${v(fat)}</div><div class="h-s">Lucro do mês ${v(luc)} · ${nv} ${nv==1?'venda':'vendas'}</div><div class="h-c pg-g">${T}</div>${fi?'<div class="h-s" style="font-size:12px;margin-top:10px">O total do mês inclui o Fiado (lucro só ao receber)</div>':''}</div>`;
@@ -528,12 +528,12 @@ $('#pgBox').onclick=()=>show('hist');
 function rInicio(){rHero();rFiResumo();rPgResumo();rEstCard();$('#guia').hidden=db.prods.length>0}
 let vistaEst='grade';try{vistaEst=localStorage.getItem('estq_vis')=='lista'?'lista':'grade'}catch(e){}
 function rEst(){
- const q=$('#busca').value.toLowerCase(),low=db.prods.filter(p=>p.qtd<p.ideal),hoje=dkey(Date.now());
+ const q=nz($('#busca').value).trim(),low=db.prods.filter(p=>p.qtd<p.ideal),hoje=dkey(Date.now());
  const custo=db.prods.reduce((a,p)=>a+p.qtd*p.compra,0),hojeV=db.sales.filter(s=>dkey(s.ts)==hoje&&!s.canc).reduce((a,s)=>a+s.total,0);
  const al=$('#alerta');al.hidden=!low.length;
  const lista=vistaEst=='lista';$('#tbEst').className='pgrid'+(lista?' vlista':'');document.querySelectorAll('#vsel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==vistaEst)));
  al.innerHTML=low.length?`<b>Atenção: ${low.length} produto(s) com pouco estoque.</b> Comprar mais: ${low.map(p=>esc(p.ref)+' ('+(p.ideal-p.qtd)+')').join(', ')}`:'';
- $('#tbEst').innerHTML=db.prods.filter(p=>(p.ref+p.marca+p.desc).toLowerCase().includes(q)).map(p=>{const r=Math.max(0,p.ideal-p.qtd);
+ $('#tbEst').innerHTML=db.prods.filter(p=>nz(p.ref+' '+p.marca+' '+p.desc).includes(q)).map(p=>{const r=Math.max(0,p.ideal-p.qtd);
   if(lista)return `<div class="pk pkl${r?' low':''}"><div class="pk-img" onclick="zoom('${p.id}')">${img(p)}</div><div class="pkl-i"><div class="pkl-h"><b class="pk-ref">${esc(p.ref)}</b><span class="bd ${r?'bd-lo':'bd-ok'}">${r?'Comprar mais: '+r:'Estoque bom'}</span></div><span class="pk-m">${esc(p.marca)}${p.desc?' · '+esc(p.desc):''}</span><b class="pk-pr">${R(p.venda)}</b><div class="pk-n"><div><span>Vendidos</span><b>${sold(p.id)}</b></div><div><span>Em estoque</span><b>${p.qtd}</b></div><div><span>Ideal</span><b>${p.ideal}</b></div></div><div class="ac"><button class="b s sm" onclick="verHis('${p.id}')">Histórico</button><button class="b s sm" onclick="edit('${p.id}')">Editar</button><button class="b d sm" onclick="del('${p.id}')">Excluir</button></div></div></div>`;
   return `<div class="pk${r?' low':''}"><div class="pk-img" onclick="zoom('${p.id}')">${img(p)}<span class="bd pk-st ${r?'bd-lo':'bd-ok'}">${r?'Comprar mais: '+r:'Estoque bom'}</span></div><div class="pk-s"><b class="pk-ref">${esc(p.ref)}</b><span class="pk-m">${esc(p.marca)}${p.desc?' · '+esc(p.desc):''}</span></div><div class="pk-b"><div class="pk-n"><div><span>Vendidos</span><b>${sold(p.id)}</b></div><div><span>Em estoque</span><b>${p.qtd}</b></div><div><span>Ideal</span><b>${p.ideal}</b></div></div><div class="ac"><button class="b s sm" onclick="verHis('${p.id}')">Histórico</button><button class="b s sm" onclick="edit('${p.id}')">Editar</button><button class="b d sm" onclick="del('${p.id}')">Excluir</button></div></div></div>`}).join('')||'<div class="vazio" style="grid-column:1/-1">Nenhum produto ainda. Use a aba Cadastrar produtos.</div>';
 }
@@ -568,7 +568,20 @@ $('#fp').onsubmit=e=>{e.preventDefault();const f=e.target,id=f.pid.value||uid();
  const o={id,ref:f.ref.value.trim(),marca:f.marca.value.trim(),desc:f.desc.value.trim(),qtd:+f.qtd.value,compra:mv(f.compra),venda:mv(f.venda),ideal:+f.ideal.value,foto};
  if(db.prods.some(p=>p.id!=id&&p.ref.toLowerCase()==o.ref.toLowerCase()&&p.marca.toLowerCase()==o.marca.toLowerCase())&&!confirm('Já existe um produto com essa referência e marca. Salvar mesmo assim?'))return;
  const i=db.prods.findIndex(p=>p.id==id);if(i<0){db.prods.push(o);if(o.qtd>0)db.entradas.push({ts:Date.now(),pid:id,ref:o.ref,marca:o.marca,qtd:o.qtd,custo:o.compra,tipo:'Cadastro do produto'})}else{const d=o.qtd-db.prods[i].qtd;if(d){db.entradas.push({ts:Date.now(),pid:id,ref:o.ref,marca:o.marca,qtd:d,custo:o.compra,tipo:'Ajuste manual de quantidade'})}db.prods[i]=o}save();limpa();rProd()};
-const qProd=(id,p)=>{const q=(($(id)||{}).value||'').trim().toLowerCase();return !q||[p.ref,p.marca,p.desc].join(' ').toLowerCase().includes(q)};
+const nz=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const qProd=(id,p)=>{const q=nz(($(id)||{}).value).trim();return !q||nz([p.ref,p.marca,p.desc].join(' ')).includes(q)};
+/* busca generica em listas: esconde as linhas que nao combinam e avisa quando nao acha nada */
+function bqMsg(inp,q,t,n){const i=document.getElementById(inp);if(!i)return;let m=document.getElementById(inp+'V');if(!m){m=document.createElement('p');m.id=inp+'V';m.className='dica';m.style.margin='0 0 10px';i.insertAdjacentElement('afterend',m)}
+ m.textContent=q&&t&&!n?'Nada encontrado para "'+i.value.trim()+'".':'';m.hidden=!m.textContent}
+function bq(inp,cont,rows,sub){const i=document.getElementById(inp),c=$(cont);if(!i||!c)return;const q=nz(i.value).trim();let n=0,t=0;
+ c.querySelectorAll(rows).forEach(r=>{t++;const e=sub?r.querySelector(sub)||r:r,ok=!q||nz(e.textContent).includes(q);r.style.display=ok?'':'none';if(ok)n++});bqMsg(inp,q,t,n)}
+function lcBusca(v){const V=$('#lcView');if(!V)return;const ph='" type="search" autocomplete="off" style="margin:12px 0 4px" placeholder="';
+ if(v.t=='vend'){const f=V.querySelector('.lc-sh');if(f&&V.querySelector('.lc-vi'))f.insertAdjacentHTML('beforebegin','<input id="lcBq'+ph+'🔎 Buscar venda (cliente, nº ou valor)">')}
+ else if(v.t=='det'){const t=V.querySelector('table.lc-t'),cd=t&&t.closest('.card');if(cd)cd.insertAdjacentHTML('beforebegin','<input id="lcBq'+ph+'🔎 Buscar dia ou mês (ex.: 12/12)">')}}
+function lcFiltra(){const V=$('#lcView'),i=$('#lcBq');if(!i)return;const q=nz(i.value).trim();let t=0,n=0;
+ V.querySelectorAll('.lc-vl').forEach(g=>{let k=0;g.querySelectorAll('.lc-vi').forEach(r=>{t++;const ok=!q||nz(r.textContent).includes(q);r.style.display=ok?'':'none';if(ok){k++;n++}});const h=g.previousElementSibling;g.style.display=(!q||k)?'':'none';if(h)h.style.display=g.style.display});
+ V.querySelectorAll('table.lc-t tr').forEach(r=>{if(!r.querySelector('td.lk')||r.classList.contains('tt'))return;t++;const ok=!q||nz(r.textContent).includes(q);r.style.display=ok?'':'none';if(ok)n++});bqMsg('lcBq',q,t,n)}
+document.addEventListener('input',e=>{const id=e.target&&e.target.id;if(id=='lcBq')lcFiltra();else if(id=='buscaPg'){window.qPg=e.target.value;bq('buscaPg','#pgdiaBox','.pgd-r')}else if(id=='buscaLixo')bq('buscaLixo','#lixoLista','.lx',':scope>div')});
 function rProd(){$('#tbProd').innerHTML=db.prods.filter(p=>qProd('#buscaProd',p)).map(p=>`<div class="pk"><div class="pk-img" onclick="zoom('${p.id}')">${img(p)}</div><div class="pk-s"><b class="pk-ref">${esc(p.ref)}</b><span class="pk-m">${esc(p.marca)}${p.desc?' · '+esc(p.desc):''}</span><b class="pk-pr">${R(p.venda)}</b></div><div class="pk-b"><div class="pk-l"><span>Compra</span><b>${R(p.compra)}</b></div><div class="pk-l"><span>Em estoque</span><b>${p.qtd}</b></div><div class="ac"><button class="b w sm rp" onclick="repor('${p.id}')">+ Repor estoque</button><button class="b s sm" onclick="edit('${p.id}')">Editar</button><button class="b d sm" onclick="del('${p.id}')">Excluir</button></div></div></div>`).join('')||'<div class="vazio" style="grid-column:1/-1">'+(db.prods.length?'Nenhum produto encontrado.':'Nenhum produto cadastrado ainda.')+'</div>'}
 async function rUso(){const T=$('#usoT'),B=$('#usoB'),D=$('#usoD');if(!T)return;
  try{const u=new Blob([JSON.stringify(db)]).size;let q=0;
@@ -596,8 +609,8 @@ let cart=[];
 $('#parc').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}x</option>`).join('');
 $$('input[name=pg]').forEach(r=>r.onchange=rCart);
 $('#bv').oninput=rVenda;
-function rVenda(){const q=$('#bv').value.toLowerCase();
- $('#pg').innerHTML=db.prods.filter(p=>(p.ref+p.marca+p.desc).toLowerCase().includes(q)).map(p=>{const bc=p.qtd<1?'bd-no':p.qtd<p.ideal?'bd-lo':'bd-ok';return `<button class="pc" data-id="${p.id}" ${p.qtd<1?'disabled':''} onclick="add('${p.id}')"><span class="pi">${img(p)}<span class="pq"></span><span class="sb bd ${bc}">${p.qtd>0?p.qtd:'Esgotado'}</span><span class="zb" role="button" aria-label="Ampliar foto" onclick="event.stopPropagation();zoom('${p.id}')">${LUPA}</span></span><span class="pt"><b class="pn">${esc(p.ref)}<i> · ${esc(p.marca)}</i></b><b class="pp">${R(p.venda)}</b></span></button>`}).join('')||'<div class="vazio" style="grid-column:1/-1">Cadastre produtos para vender.</div>';
+function rVenda(){const q=nz($('#bv').value).trim();
+ $('#pg').innerHTML=db.prods.filter(p=>nz(p.ref+' '+p.marca+' '+p.desc).includes(q)).map(p=>{const bc=p.qtd<1?'bd-no':p.qtd<p.ideal?'bd-lo':'bd-ok';return `<button class="pc" data-id="${p.id}" ${p.qtd<1?'disabled':''} onclick="add('${p.id}')"><span class="pi">${img(p)}<span class="pq"></span><span class="sb bd ${bc}">${p.qtd>0?p.qtd:'Esgotado'}</span><span class="zb" role="button" aria-label="Ampliar foto" onclick="event.stopPropagation();zoom('${p.id}')">${LUPA}</span></span><span class="pt"><b class="pn">${esc(p.ref)}<i> · ${esc(p.marca)}</i></b><b class="pp">${R(p.venda)}</b></span></button>`}).join('')||'<div class="vazio" style="grid-column:1/-1">Cadastre produtos para vender.</div>';
  rCart()}
 function add(id){const p=db.prods.find(x=>x.id==id),c=cart.find(x=>x.pid==id);if(!p)return;if(c){if(c.qtd<p.qtd)c.qtd++}else cart.push({pid:id,qtd:1});rCart()}
 function chg(id,d){const p=db.prods.find(x=>x.id==id),c=cart.find(x=>x.pid==id);if(!p||!c)return rCart();c.qtd=Math.min(p.qtd,c.qtd+d);if(c.qtd<1)cart=cart.filter(x=>x.pid!=id);rCart()}
@@ -722,8 +735,8 @@ function rRel(){
  $('#rs').innerHTML=`<div><b>${v.filter(x=>!x.canc).length}</b><span>vendas</span></div><div><b>${R(r.tot)}</b><span>total vendido</span></div><div><b>${R(r.luc)}</b><span>lucro estimado</span></div>`;
  $('#envDonos').innerHTML=db.cfg.donos.map((o,i)=>`<button class="b w" onclick="envDono(${i})">Enviar para ${esc(o.nome)}</button>`).join('')||'<span class="vazio">Cadastre os proprietários na aba Configurações.</span>';
  $('#relDia').textContent=d?dLongK(d):'';
- const qv=($('#buscaVen').value||'').trim().toLowerCase();
- $('#tbVen').innerHTML=v.filter(s=>!qv||[s.cliente,s.items.map(i=>i.ref+' '+i.marca).join(' ')].join(' ').toLowerCase().includes(qv)).map(s=>`<tr class="${s.canc?'cx':''}"><td>${hora(s.ts)}</td><td>${esc(s.cliente)||'—'}</td><td class="v-it">${s.items.map(i=>i.qtd+'x '+esc(i.ref)).join(', ')}</td><td class="v-pg">${payTxt(s)}</td><td class="v-tt">${R(s.total)}${s.desc?'<small>desconto '+R(s.desc)+'</small>':''}</td><td class="v-ac"><div class="ac"><button class="b s sm" onclick="openRec(db.sales.find(x=>x.id==${s.id}))">Comprovante</button>${s.canc?'<span class="bd bd-lo">Cancelada</span>':`<button class="b d sm" onclick="cancVenda(${s.id})">Cancelar venda</button>`}</div></td></tr>`).join('')||'<tr><td colspan="6" class="vazio">Nenhuma venda nesta data.</td></tr>'}
+ const qv=nz($('#buscaVen').value).trim();
+ $('#tbVen').innerHTML=v.filter(s=>!qv||nz([s.cliente,s.items.map(i=>i.ref+' '+i.marca).join(' ')].join(' ')).includes(qv)).map(s=>`<tr class="${s.canc?'cx':''}"><td>${hora(s.ts)}</td><td>${esc(s.cliente)||'—'}</td><td class="v-it">${s.items.map(i=>i.qtd+'x '+esc(i.ref)).join(', ')}</td><td class="v-pg">${payTxt(s)}</td><td class="v-tt">${R(s.total)}${s.desc?'<small>desconto '+R(s.desc)+'</small>':''}</td><td class="v-ac"><div class="ac"><button class="b s sm" onclick="openRec(db.sales.find(x=>x.id==${s.id}))">Comprovante</button>${s.canc?'<span class="bd bd-lo">Cancelada</span>':`<button class="b d sm" onclick="cancVenda(${s.id})">Cancelar venda</button>`}</div></td></tr>`).join('')||'<tr><td colspan="6" class="vazio">Nenhuma venda nesta data.</td></tr>'}
 const fiPago=v=>v.fid?r2(((FP.pagos()[v.fid]||[]).reduce((a,x)=>a+x.valor,0))/100):0;
 function cancVenda(id){const v=db.sales.find(x=>x.id==id);if(!v||v.canc)return;const pg=fiPago(v);
  if(!confirm('Cancelar a venda nº '+id+' ('+R(v.total)+')? Os produtos voltam para o estoque e ela sai dos totais.'+(v.fid?' O fiado lançado para o cliente também será cancelado.':'')+(pg>0?'\n\nO cliente já pagou '+R(pg)+' desta venda: esse valor sai do Fiado (devolva ao cliente).':'')))return;
@@ -808,7 +821,7 @@ const LXR={
 };
 function rLixo(){const L=LX(),f=ts=>dtLong(ts);
  $('#lixoLista').innerHTML=L.map(x=>`<div class="cl lx"><div><b>${esc(x.rot)}</b><small style="display:block;color:var(--mut)">${LXN[x.tipo]||x.tipo} · excluído em ${f(x.ts)}</small></div><div class="ac"><button class="b s sm" data-lr="${x.id}">Recuperar</button><button class="b d sm" data-lx="${x.id}">Apagar</button></div></div>`).join('')||'<div class="vazio">A lixeira está vazia.</div>';
- $('#lixoVazio').hidden=!L.length}
+ $('#lixoVazio').hidden=!L.length;bq('buscaLixo','#lixoLista','.lx',':scope>div')}
 $('#lixo').addEventListener('click',e=>{const r=e.target.closest('[data-lr]'),x=e.target.closest('[data-lx]'),L=LX();
  if(r){const i=L.findIndex(y=>y.id==r.dataset.lr);if(i<0)return;const it=L[i],m=LXR[it.tipo](JSON.parse(JSON.stringify(it.dado)));
   if(m&&m.slice(0,3)!='ok|')return alert(m);L.splice(i,1);save();rLixo();alert('Recuperado e adicionado de volta ao sistema.'+(m?'\n\n'+m.slice(3):''));return}
@@ -834,7 +847,7 @@ function movs(){const L=[];
   if(s.canc)s.items.forEach((i,k)=>L.push({ts:s.canc,pid:i.pid,ref:i.ref,marca:i.marca,q:i.qtd,t:'Cancelamento da venda nº '+s.id,c:'cancel',v:nv[k],sid:s.id}))});
  L.sort((a,b)=>b.ts-a.ts);const cur={};db.prods.forEach(p=>cur[p.id]=p.qtd);
  L.forEach(m=>{if(m.pid in cur){m.dep=cur[m.pid];cur[m.pid]-=m.q;m.antes=cur[m.pid]}});return L}
-function hisFiltro(){const hd=$('#hDia').value,qh=($('#hBusca').value||'').trim().toLowerCase(),hTxt=m=>{const p=db.prods.find(x=>x.id==m.pid);return p?[p.ref,p.marca,p.desc].join(' ').toLowerCase():''};const per=$('#hPer').value,t=$('#hTipo').value,pr=$('#hProd').value,hoje=dkey(Date.now());let de='',ate='';
+function hisFiltro(){const hd=$('#hDia').value,qh=nz($('#hBusca').value).trim(),hTxt=m=>{const p=db.prods.find(x=>x.id==m.pid);return p?nz([p.ref,p.marca,p.desc].join(' ')):''};const per=$('#hPer').value,t=$('#hTipo').value,pr=$('#hProd').value,hoje=dkey(Date.now());let de='',ate='';
  if(per=='hoje')de=ate=hoje;else if(per=='7')de=dkey(Date.now()-6*864e5);else if(per=='mes')de=hoje.slice(0,8)+'01';else if(per=='datas'){de=$('#hDe').value;ate=$('#hAte').value}
  return movs().filter(m=>{const d=dkey(m.ts);return(!de||d>=de)&&(!ate||d<=ate)&&(!pr||m.pid==pr)&&(!qh||hTxt(m).includes(qh))&&(!hd||new Date(m.ts).getDay()==+hd)&&(!t||(t=='e'?m.q>0:t=='s'?m.q<0:m.c==t))})}
 const hisRes=L=>({en:L.filter(m=>m.q>0).reduce((a,m)=>a+m.q,0),sa:-L.filter(m=>m.q<0).reduce((a,m)=>a+m.q,0),ga:L.filter(m=>m.c=='compra').reduce((a,m)=>a+m.v,0),ve:L.filter(m=>m.c=='venda').reduce((a,m)=>a+m.v,0)-L.filter(m=>m.c=='cancel').reduce((a,m)=>a+m.v,0)});
@@ -1076,9 +1089,9 @@ const Core = (function (root) {
 
   function blocoHome() {
     if (!FD().clientes.length) return '';
-    const q = buscaHome.trim().toLowerCase(), r = resumo();
+    const q = nz(buscaHome).trim(), r = resumo();
     if (q) {
-      const f = r.filter(x => x.c.nome.toLowerCase().includes(q) || (x.c.telefone || '').includes(q)).slice(0, 8);
+      const f = r.filter(x => nz(x.c.nome).includes(q) || (x.c.telefone || '').includes(q)).slice(0, 8);
       return `<h3 class="sec">Resultado da busca</h3><div class="list">${f.length ? f.map(x => itemCliente(x, true)).join('')
         : '<div class="empty">Nenhum cliente encontrado.</div>'}</div>`;
     }
@@ -1128,8 +1141,8 @@ const Core = (function (root) {
   }
 
   function listaClientes() {
-    const q = busca.trim().toLowerCase();
-    let r = resumo().filter(x => !q || x.c.nome.toLowerCase().includes(q) || (x.c.telefone || '').includes(q));
+    const q = nz(busca).trim();
+    let r = resumo().filter(x => !q || nz(x.c.nome).includes(q) || (x.c.telefone || '').includes(q));
     if (filtroCli === 'devendo') r = r.filter(x => x.a.saldo > 0);
     if (filtroCli === 'atrasados') r = r.filter(x => x.a.vencido > 0);
     if (filtroCli === 'quitados') r = r.filter(x => x.a.saldo <= 0);
@@ -1154,7 +1167,7 @@ const Core = (function (root) {
         (periodo === '7d' && diffDias(h, m.data) >= 0 && diffDias(h, m.data) < 7) ||
         (periodo === 'mes' && m.data.startsWith(h.slice(0, 7))))
       .filter(m => forma === 'todas' || grupo(m.forma) === forma)
-      .filter(m => !filtroRec.q || ((cli(m.clienteId) || {}).nome || '').toLowerCase().includes(filtroRec.q.trim().toLowerCase()))
+      .filter(m => !filtroRec.q || nz((cli(m.clienteId) || {}).nome || '').includes(nz(filtroRec.q).trim()))
       .sort((a, b) => b.data.localeCompare(a.data) || b.ts - a.ts);
   }
 
@@ -1276,6 +1289,7 @@ const Core = (function (root) {
       </div>
       ${c.telefone ? `<p class="hint" style="margin-top:10px">📱 ${esc(fmtTel(c.telefone))}</p>` : ''}
       ${c.obs ? `<p class="hint">📝 ${esc(c.obs)}</p>` : ''}
+      ${compras.length || pagos.length ? '<input class="search" id="mBusca" type="search" placeholder="🔎 Buscar compra ou pagamento (produto, data ou valor)" autocomplete="off" style="margin-top:12px">' : ''}
       ${blocoCompras(id)}
       <h3 class="sec">💰 Pagamentos (${pagos.length})</h3>
       ${pagos.length ? [...pagos].reverse().map(m => `
@@ -1970,6 +1984,7 @@ const Core = (function (root) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.item[data-act]')) { e.preventDefault(); e.target.click(); }
   });
 
+  root.addEventListener('input', e => { if (e.target.id !== 'mBusca') return; const q = nz(e.target.value).trim(); root.querySelectorAll('#mBody .compra, #mBody .mov').forEach(r => { r.style.display = !q || nz(r.textContent).includes(q) ? '' : 'none'; }); });
   root.addEventListener('input', e => { // máscara de dinheiro: digite 1250 e vira 12,50
     const t = e.target;
     if (!t.matches || !t.matches('[data-money]')) return;
@@ -2138,7 +2153,7 @@ function lcVendHtml(d,pid){const P=lcPags(),sit=FP.situ(),L=lcVendData(d,pid),fa
    <div style="text-align:right"><b>${R(v.fat)}</b><small class="g">lucro ${g.id=='fia'?'só ao receber':R(v.luc)}</small>${g.id=='fia'?lcFiLine(s,sit):''}<button class="b s sm" data-rc="${s.id}" type="button" style="margin-top:4px">Comprovante</button></div></div>`}).join('')||'<div class="lc-vi" style="color:var(--mut)">Nenhuma venda neste período.</div>')+'</div>'}
  return h}
 
-function rLuc(){const v=lcNav[lcNav.length-1]||{t:'plan'};$('#lcView').innerHTML=v.t=='plan'?lcPlanHtml():v.t=='det'?lcDetHtml(v.kind,v.key):lcVendHtml(v.d,v.p)}
+function rLuc(){const v=lcNav[lcNav.length-1]||{t:'plan'};$('#lcView').innerHTML=v.t=='plan'?lcPlanHtml():v.t=='det'?lcDetHtml(v.kind,v.key):lcVendHtml(v.d,v.p);lcBusca(v)}
 function lcExcluirAno(y){if(y==+dkey(Date.now()).slice(0,4))return alert('O ano atual não pode ser excluído da análise.');
  const m=db.cfg.lucroManual||{},n=Object.keys(m).filter(k=>k.startsWith(y+'-')).length;
  if(!confirm('Excluir '+y+' do histórico de análise?\n\nO ano sai da planilha e dos comparativos'+(n?' e os '+n+' valor(es) digitado(s) à mão nele são apagados':'')+'.\nAs vendas continuam guardadas no sistema (estoque, relatórios e Fiado não mudam).\nPara voltar, use "+ Adicionar ano".'))return;
