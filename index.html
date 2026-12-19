@@ -586,6 +586,7 @@ function limpa(){$('#fp').reset();$('#fp').pid.value='';foto='';$('#pv').innerHT
 $('#cancel').onclick=limpa;
 $('#fp').onsubmit=e=>{e.preventDefault();const f=e.target,id=f.pid.value||uid();
  const o={id,ref:f.ref.value.trim(),marca:f.marca.value.trim(),desc:f.desc.value.trim(),qtd:+f.qtd.value,compra:mv(f.compra),venda:mv(f.venda),ideal:+f.ideal.value,foto};
+ if(!o.ref||!o.marca)return alert('Preencha a referência e a marca do produto.');
  if(db.prods.some(p=>p.id!=id&&p.ref.toLowerCase()==o.ref.toLowerCase()&&p.marca.toLowerCase()==o.marca.toLowerCase())&&!confirm('Já existe um produto com essa referência e marca. Salvar mesmo assim?'))return;
  const i=db.prods.findIndex(p=>p.id==id);if(i<0){db.prods.push(o);if(o.qtd>0)db.entradas.push({ts:Date.now(),pid:id,ref:o.ref,marca:o.marca,qtd:o.qtd,custo:o.compra,tipo:'Cadastro do produto'})}else{const d=o.qtd-db.prods[i].qtd;if(d){db.entradas.push({ts:Date.now(),pid:id,ref:o.ref,marca:o.marca,qtd:d,custo:o.compra,tipo:'Ajuste manual de quantidade'})}db.prods[i]=o}save();limpa();rProd()};
 const nz=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -973,22 +974,22 @@ const Core = (function (root) {
   function analisar(movs, clienteId, ref) {
     ref = ref || hoje();
     const meus = movs.filter(m => m.clienteId === clienteId);
-    const compras = meus.filter(m => m.tipo === 'compra')
-      .sort((a, b) => a.data.localeCompare(b.data) || a.ts - b.ts);
+    const { o, compras } = aloca(movs, clienteId);
     const pdatas = meus.filter(m => m.tipo === 'pagamento').map(m => m.data);
-    let pago = meus.filter(m => m.tipo === 'pagamento').reduce((s, m) => s + m.valor, 0);
-    const pagou = pago > 0;
+    const pagoTotal = meus.filter(m => m.tipo === 'pagamento').reduce((s, m) => s + m.valor, 0);
+    const pagou = pagoTotal > 0;
+    let usado = 0;
     const abertas = [];
     for (const c of compras) {
-      const abate = Math.min(pago, c.valor);
-      pago -= abate;
+      const abate = o[c.id].reduce((s, x) => s + x.valor, 0);
+      usado += abate;
       const resta = c.valor - abate;
       if (resta > 0) { const venc = vencEf(c, pdatas, ref); abertas.push({ ...c, venc, resta, atraso: Math.max(0, diffDias(ref, venc)) }); }
     }
     const saldo = abertas.reduce((s, c) => s + c.resta, 0);
     const vencido = abertas.filter(c => c.atraso > 0).reduce((s, c) => s + c.resta, 0);
     const maxAtraso = abertas.reduce((m, c) => Math.max(m, c.atraso), 0);
-    return { saldo, vencido, maxAtraso, abertas, credito: pago, pagou };
+    return { saldo, vencido, maxAtraso, abertas, credito: pagoTotal - usado, pagou };
   }
 
   /* Situação de cada compra: os pagamentos quitam as compras mais antigas primeiro.
@@ -2359,7 +2360,7 @@ async function bkFazer(envia){try{
   try{await navigator.share({files:[f],title:'Backup completo '+hj});via=' Arquivo enviado pelo compartilhar.'}
   catch(e){if(e&&e.name==='AbortError'){db.cfg.ultExport=ant.u;db.fiado.config.ultimoBackup=ant.f;$('#impSt').textContent='Envio cancelado. O backup não foi marcado como feito.';return}baixa(f,f.name)}}
  else{baixa(f,f.name);if(envia)via=' Este navegador não abre o compartilhar: o arquivo foi baixado, procure em Downloads e envie pelo Drive, WhatsApp ou e-mail.'}
- save();let nuvem='';if(fbOn()){try{fbStatus('Enviando backup completo para a nuvem...');fbBusy&&await new Promise(r=>setTimeout(r,1500));await fbEnviar();await fbBackupDia(true);nuvem=' ☁️ Na nuvem: backup de hoje com tudo, inclusive '+db.prods.filter(p=>p.foto).length+' foto(s) e o Fiado.'}catch(e){nuvem=' ⚠️ Não consegui salvar na nuvem agora: '+e.message}}else nuvem=' ☁️ Nuvem desconectada: conecte em Configurações para guardar o backup lá também.'
+ save();let nuvem='';if(fbOn()){try{fbStatus('Enviando backup completo para a nuvem...');for(let w=0;fbBusy&&w<30;w++)await new Promise(r=>setTimeout(r,500));if(!(await fbEnviar()))throw new Error('o envio não foi concluído (sem internet ou sincronização em andamento)');if(!(await fbBackupDia(true)))throw new Error('a nuvem ainda não está sincronizada');nuvem=' ☁️ Na nuvem: backup de hoje com tudo, inclusive '+db.prods.filter(p=>p.foto).length+' foto(s) e o Fiado.'}catch(e){nuvem=' ⚠️ Não consegui salvar na nuvem agora: '+e.message}}else nuvem=' ☁️ Nuvem desconectada: conecte em Configurações para guardar o backup lá também.'
  rBkAviso();$('#impSt').textContent='Backup completo: '+resumoDb(db)+'. Tamanho: '+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB')+'.'+via+nuvem}
  catch(e){alert('Não foi possível fazer o backup. Tente novamente.')}}
 $('#bkAll').onclick=()=>bkFazer(true);$('#bkBaixa').onclick=()=>bkFazer(false);
@@ -2474,13 +2475,13 @@ const fbU=async p=>{const c=FBc(),t=await fbToken();return c.url.replace(/\/+$/,
 const fbGet=async p=>fbJson(await fbU(p));
 const fbPut=async(p,v)=>fbJson(await fbU(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)});
 function fbAgenda(){if(!fbOn())return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>fbEnviar(),2500)}
-async function fbEnviar(){await idbHyd;const c=FBc();if(!c||!c.refresh||fbBusy)return;fbBusy=true;
+async function fbEnviar(){await idbHyd;const c=FBc();if(!c||!c.refresh||fbBusy)return false;fbBusy=true;let okEnv=false;
  try{fbStatus('Enviando para a nuvem...');if(!db.cfg.atualizado){db.cfg.atualizado=Date.now();salvaLocal()}
   const d=JSON.parse(JSON.stringify(db)),fotos={};d.prods.forEach(p=>{if(p.foto){fotos[p.id]=p.foto;p.foto='1'}});const logo=d.cfg.logo||'';d.cfg.logo=logo?'1':'';
   for(const id in fotos){const g=fotos[id].length+':'+fotos[id].slice(-24);if(fbSig[id]!==g){await fbPut('fotos/'+id,fotos[id]);fbSig[id]=g}}
   if(logo){const g=logo.length+':'+logo.slice(-24);if(fbSig.__logo!==g){await fbPut('logo',logo);fbSig.__logo=g}}
-  await fbPut('dados',d);await fbPut('meta',{atualizado:db.cfg.atualizado});FB.set({...FBc(),ok:1,ult:db.cfg.atualizado});fbUlt=Date.now();fbStatus('Sincronizado às '+agoraH()+'.');fbBackupDia().catch(()=>{})}
- catch(e){fbStatus(e.expirou?e.message:'Não foi possível enviar: '+e.message,true)}fbBusy=false}
+  await fbPut('dados',d);await fbPut('meta',{atualizado:db.cfg.atualizado});FB.set({...FBc(),ok:1,ult:db.cfg.atualizado});fbUlt=Date.now();fbStatus('Sincronizado às '+agoraH()+'.');okEnv=true;fbBackupDia().catch(()=>{})}
+ catch(e){fbStatus(e.expirou?e.message:'Não foi possível enviar: '+e.message,true)}fbBusy=false;return okEnv}
 const fbDataBk=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4)+(x.length>10?' (antes de restaurar)':'');
 const fbBkChaves=async()=>Object.keys(await fbJson((await fbU('backups')).replace('.json?','.json?shallow=true&'))||{}).sort();
 async function fbBackupDia(forcar,suf){const c=FBc();if(!c||!c.refresh||!c.ok)return false;const dia=dkey(Date.now());let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
