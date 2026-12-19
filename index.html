@@ -422,17 +422,12 @@ html{-webkit-text-size-adjust:100%}
   <div id="fbCfg"><label style="display:none">Chave da API (apiKey)<input id="fbKey" autocomplete="off"></label><label style="display:none">Endereço do banco (databaseURL)<input id="fbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off"></label>
    <div class="fg"><label>E-mail de acesso<input id="fbMail" type="email" autocomplete="username"></label><label>Senha<input id="fbPass" type="password" autocomplete="current-password"></label></div>
    <div class="row"><button class="b" id="fbIn" type="button">Entrar</button><button class="b s bord" id="fbUp" type="button">Criar conta</button></div></div>
-  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div><div id="fbBk" style="margin-top:14px"><b>Backups diários na nuvem</b><p class="dica" style="margin:4px 0 8px">Uma cópia por dia, dos últimos 30 dias (sem fotos). Serve para voltar a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkNow" type="button">Fazer backup agora</button><button class="b" id="fbBkVer" type="button">Ver backups</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
+  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div><div id="fbBk" style="margin-top:14px"><b>Backups diários na nuvem</b><p class="dica" style="margin:4px 0 8px">Uma cópia por dia, dos últimos 30 dias (sem fotos). Serve para voltar a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkNow" type="button">Fazer backup agora</button><button class="b" id="fbBkVer" type="button">Ver backups</button><button class="b d" id="fbBkLimpa" type="button">Excluir antigos</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
   <div id="fbEsp" style="margin-top:14px"><b>Espaço do banco de dados</b><div class="bar"><i id="fbEspB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="fbEspT"></p><p class="dica" style="margin:6px 0 0">Espaço oferecido pelo plano gratuito do Firebase: 1 GB (o Google não informa ao aplicativo o limite exato da sua conta). O uso é aproximado e conta os dados desta loja (produtos, vendas, fotos e logo).</p></div></div>
   <p class="dica" id="fbSt" style="margin:10px 0 0"></p>
-  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Como configurar (passo a passo)</summary>
-   <ol class="dica" style="padding-left:20px;margin:8px 0 0"><li>Acesse <b>console.firebase.google.com</b> e crie um projeto (pode desativar o Google Analytics).</li>
-    <li>Em <b>Realtime Database</b>, toque em <b>Criar banco de dados</b> e escolha o modo <b>bloqueado</b>.</li>
-    <li>Na aba <b>Regras</b>, cole o texto abaixo e toque em <b>Publicar</b>:<pre style="white-space:pre-wrap;width:auto;margin:6px 0;font-size:12px">{"rules":{"lojas":{"$uid":{".read":"$uid === auth.uid",".write":"$uid === auth.uid"}}}}</pre></li>
-    <li>Em <b>Authentication</b> &gt; Método de login, ative <b>E-mail/senha</b>.</li>
-    <li>Em <b>Configurações do projeto</b> &gt; Geral &gt; Seus apps, registre um app <b>Web</b> e copie a <b>apiKey</b>. O <b>endereço do banco</b> aparece no topo da tela do Realtime Database.</li>
-    <li>Cole aqui a chave e o endereço, informe e-mail e senha e toque em <b>Criar conta</b> (primeira vez) ou <b>Entrar</b>. Nos outros aparelhos, use os mesmos dados e toque em <b>Entrar</b>.</li></ol></details></div>
+</div>
  <div class="card"><h2>Exportar e importar tudo</h2><p class="dica">Salva em um único arquivo todos os dados do sistema: produtos, <b>fotos</b>, vendas, entradas de estoque, loja, logo e proprietários. Envie o arquivo para o outro celular (WhatsApp, e-mail, Drive) e importe lá, no mesmo aplicativo.</p>
+  <button class="b" id="bkAll" type="button" style="width:100%;margin:14px 0 4px;background:#0f9a64;border-color:#0f9a64;color:#fff;font-weight:700">💾 Backup completo (tudo em um)</button><p class="dica" style="margin:0 0 4px">Um só arquivo com <b>estoque, vendas, fotos, Fiado (clientes, compras e pagamentos), proprietários e configurações</b>. Se a nuvem estiver conectada, a cópia de hoje também é guardada lá.</p>
   <div style="margin:14px 0 10px"><span style="font-size:13px;color:var(--mut)">Ao importar, o que fazer com os dados deste aparelho?</span>
    <div class="pay" style="margin-top:6px"><label><input type="radio" name="impModo" value="mesclar" checked>Mesclar<small style="display:block;opacity:.8">junta com o que já existe</small></label><label><input type="radio" name="impModo" value="substituir">Substituir<small style="display:block;opacity:.8">apaga e usa só o arquivo</small></label></div></div>
   <div class="row"><button class="b" id="expBtn" type="button">Exportar tudo</button><label class="b" style="margin:0;cursor:pointer;display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:10px 16px;font-weight:600;font-size:inherit">Importar tudo<input type="file" id="impFile" accept=".json,.estq,application/json,text/plain,.pdf,application/pdf" hidden></label></div>
@@ -543,9 +538,13 @@ $('#pgBox').onclick=()=>show('hist');
 (function(){const c=$('#car'),D=[...document.querySelectorAll('#dots i')];
  const mark=()=>{const i=Math.round(c.scrollLeft/(c.clientWidth+12));D.forEach((d,k)=>d.classList.toggle('on',k==i))};
  c.addEventListener('scroll',mark,{passive:true});D.forEach(d=>d.onclick=()=>c.scrollTo({left:(+d.dataset.i)*(c.clientWidth+12),behavior:'smooth'}))})();
-function rBkAviso(){const e=$('#bkBan');if(!e)return;const u=db.cfg.ultExport||0,d=u?Math.floor((Date.now()-u)/864e5):0,tem=db.prods.length||db.sales.length,av=!!(tem&&(!u||d>=7));
+function bkUltimo(){let t=db.cfg.ultExport||0;const dt=x=>{const v=new Date(x+'T12:00:00').getTime();if(v>t)t=v};
+ try{const f=db.fiado&&db.fiado.config&&db.fiado.config.ultimoBackup;if(f)dt(f)}catch(e){}
+ try{const n=localStorage.getItem('jls_bkn');if(n)dt(n)}catch(e){}
+ return t}
+function rBkAviso(){const e=$('#bkBan');if(!e)return;const u=bkUltimo(),d=u?Math.max(0,Math.round((new Date(dkey(Date.now()))-new Date(dkey(u)))/864e5)):0,tem=db.prods.length||db.sales.length,av=!!(tem&&(!u||d>=7));
  e.classList.toggle('aviso',av);e.querySelector('b').textContent=av?'Hora de fazer backup':'Faça o backup';
- e.querySelector('small').textContent=av?(u?'Faz '+d+' dias sem salvar o arquivo':'Você ainda não salvou o arquivo')+(fbOn()?' · a nuvem guarda 1 cópia por dia':' · exporte seus dados e fotos'):'Exporte seus dados e fotos'}
+ e.querySelector('small').textContent=av?(u?'Último backup há '+d+' dias':'Você ainda não fez backup')+' · exporte seus dados e fotos':(u?'Último backup: '+(d==0?'hoje':d==1?'ontem':'há '+d+' dias'):'Exporte seus dados e fotos')}
 function rInicio(){rBkAviso();rHero();rFiResumo();rPgResumo();rEstCard();$('#guia').hidden=db.prods.length>0}
 let vistaEst='grade';try{vistaEst=localStorage.getItem('estq_vis')=='lista'?'lista':'grade'}catch(e){}
 function rEst(){
@@ -2350,8 +2349,14 @@ async function compartilhar(f,titulo,txt){const pode=a=>navigator.canShare&&navi
 /* exportar / importar tudo (arquivo único, com fotos) */
 function expDados(){return JSON.stringify({app:'controle-estoque',formato:1,exportadoEm:new Date().toISOString(),dados:db})}
 function expArquivo(){return new File([expDados()],'estoque-completo-'+dkey(Date.now())+'.json',{type:'application/json'})}
-function resumoDb(d){const f=d.prods.filter(p=>p.foto).length;return d.prods.length+' produto(s), '+f+' foto(s), '+d.sales.length+' venda(s), '+(d.entradas||[]).length+' entrada(s) de estoque'}
-$('#expBtn').onclick=()=>{try{const f=expArquivo();baixa(f,f.name);db.cfg.ultExport=Date.now();save();rBkAviso();$('#impSt').textContent='Arquivo exportado: '+resumoDb(db)+'. Tamanho: '+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB')+'.'}catch(e){alert('Não foi possível exportar. Tente novamente.')}};
+function resumoDb(d){const f=d.prods.filter(p=>p.foto).length,fi=d.fiado||{};return d.prods.length+' produto(s), '+f+' foto(s), '+d.sales.length+' venda(s), '+(d.entradas||[]).length+' entrada(s) de estoque, '+(fi.clientes||[]).length+' cliente(s) e '+(fi.movs||[]).length+' lançamento(s) no Fiado'}
+$('#expBtn').onclick=()=>{try{db.cfg.ultExport=Date.now();const f=expArquivo();baixa(f,f.name);save();rBkAviso();$('#impSt').textContent='Arquivo exportado: '+resumoDb(db)+'. Tamanho: '+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB')+'.'}catch(e){alert('Não foi possível exportar. Tente novamente.')}};
+$('#bkAll').onclick=async()=>{try{
+ const hj=dkey(Date.now());db.cfg.ultExport=Date.now();db.fiado=db.fiado||{clientes:[],movs:[]};db.fiado.config=db.fiado.config||{};db.fiado.config.ultimoBackup=hj;
+ const f=new File([expDados()],'backup-completo-'+hj+'.json',{type:'application/json'});baixa(f,f.name);save();
+ let nuvem='';if(fbOn()){try{await fbBackupDia(true);nuvem=' Cópia da nuvem de hoje também salva.'}catch(e){nuvem=' Não consegui salvar na nuvem agora.'}}
+ rBkAviso();$('#impSt').textContent='Backup completo salvo: '+resumoDb(db)+'. Tamanho: '+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB')+'.'+nuvem}
+ catch(e){alert('Não foi possível fazer o backup. Tente novamente.')}};
 function lerImport(t){
  const m=t.indexOf('ESTQ1:');let d;
  if(m>=0)d=JSON.parse(decodeURIComponent(escape(atob(t.slice(m+6).match(/^[A-Za-z0-9+\/=]+/)[0]))));
@@ -2475,11 +2480,11 @@ const fbBkChaves=async()=>Object.keys(await fbJson((await fbU('backups')).replac
 async function fbBackupDia(forcar,suf){const c=FBc();if(!c||!c.refresh||!c.ok)return false;const dia=dkey(Date.now());let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
  if(!forcar&&u===dia)return false;
  const d=JSON.parse(JSON.stringify(db));d.prods.forEach(p=>{p.foto=p.foto?'1':''});if(d.cfg.logo)d.cfg.logo='1';
- await fbPut('backups/'+dia+(suf||''),d);try{localStorage.setItem('jls_bkn',dia)}catch(e){}
+ await fbPut('backups/'+dia+(suf||''),d);try{localStorage.setItem('jls_bkn',dia)}catch(e){}if(!suf)rBkAviso();
  const k=await fbBkChaves();for(const x of k.slice(0,Math.max(0,k.length-30)))await fbJson(await fbU('backups/'+x),{method:'DELETE'});
  return true}
 async function fbBkLista(){const L=$('#fbBkL');L.textContent='Carregando...';
- try{const k=(await fbBkChaves()).reverse();L.innerHTML=k.length?k.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span>${fbDataBk(x)}</span><button class="b" data-bk="${x}" type="button">Restaurar</button></div>`).join(''):'<p class="dica">Ainda não há backups. O primeiro é feito hoje, depois da sincronização.</p>'}
+ try{const k=(await fbBkChaves()).reverse();L.innerHTML=k.length?k.map(x=>`<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;border-bottom:1px solid var(--line);padding:6px 0"><span style="flex:1 1 100%">${fbDataBk(x)}</span><button class="b" data-bk="${x}" type="button">Restaurar</button><button class="b d" data-bkx="${x}" type="button">Excluir</button></div>`).join(''):'<p class="dica">Ainda não há backups. O primeiro é feito hoje, depois da sincronização.</p>'}
  catch(e){L.textContent='Não foi possível carregar: '+e.message}}
 async function fbBkRestaura(x){if(fbBusy)return alert('Aguarde a sincronização terminar.');
  try{fbStatus('Baixando backup...');const d=await fbGet('backups/'+x);if(!d)throw new Error('Backup vazio.');d.prods=d.prods||[];d.sales=d.sales||[];d.entradas=d.entradas||[];
@@ -2491,7 +2496,14 @@ async function fbBkRestaura(x){if(fbBusy)return alert('Aguarde a sincronização
  catch(e){fbStatus('Não foi possível restaurar: '+e.message,true)}}
 $('#fbBkNow').onclick=async()=>{try{fbStatus('Salvando backup...');await fbBackupDia(true);fbStatus('Backup de hoje salvo na nuvem.');fbBkLista()}catch(e){fbStatus('Não foi possível salvar o backup: '+e.message,true)}};
 $('#fbBkVer').onclick=fbBkLista;
-$('#fbBkL').onclick=e=>{const b=e.target.closest('[data-bk]');if(b)fbBkRestaura(b.dataset.bk)};
+$('#fbBkL').onclick=e=>{const b=e.target.closest('[data-bk]'),x=e.target.closest('[data-bkx]');if(b)fbBkRestaura(b.dataset.bk);if(x)fbBkExclui(x.dataset.bkx)};
+async function fbBkExclui(k){if(!confirm('Excluir o backup de '+fbDataBk(k)+'?\n\nEle será apagado da nuvem e não poderá ser recuperado.'))return;
+ try{fbStatus('Excluindo backup...');await fbJson(await fbU('backups/'+k),{method:'DELETE'});fbStatus('Backup de '+fbDataBk(k)+' excluído.');fbBkLista()}catch(e){fbStatus('Não foi possível excluir: '+e.message,true)}}
+$('#fbBkLimpa').onclick=async()=>{try{const k=await fbBkChaves(),del=k.slice(0,Math.max(0,k.length-7));
+ if(!del.length)return alert('Não há backups antigos para excluir. A nuvem já guarda só os 7 mais recentes ou menos.');
+ if(!confirm('Excluir '+del.length+' backup(s) antigo(s)?\n\nFicam só os 7 mais recentes (de '+fbDataBk(k[k.length-7<0?0:k.length-7])+' até hoje). Os excluídos não podem ser recuperados.'))return;
+ fbStatus('Excluindo backups antigos...');for(const x of del)await fbJson(await fbU('backups/'+x),{method:'DELETE'});fbStatus(del.length+' backup(s) antigo(s) excluído(s).');fbBkLista()}
+ catch(e){fbStatus('Não foi possível excluir: '+e.message,true)}};
 function fbRecarrega(){/* aplica os dados da nuvem sem sair da tela em que o usuario esta */
  try{const n=lsGet();if(!n)throw 0;normDb(n);migExc(n.cfg);
   const y=window.scrollY,t=window.aba||'inicio';db=n;ajustaVinculos();show(t,true);rLogo();rFb();scrollTo(0,y);fbStatus('Sincronizado às '+agoraH()+'.')}
