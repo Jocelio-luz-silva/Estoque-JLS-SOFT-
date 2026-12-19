@@ -118,6 +118,7 @@ body.menu #side{transform:none}
 .sd-send{padding:6px 10px 12px}
 #btnRel{background:#2fd0ec;color:#04384a;border:0;width:100%;display:flex;gap:10px;justify-content:center;align-items:center;border-radius:12px;padding:12px;font-weight:700}
 .sd-ban{margin-top:auto;background:#2fd0ec;color:#04384a;border:0;width:100%;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;text-align:left;font:inherit;cursor:pointer}
+.sd-ban.aviso{background:#ffb703;color:#3a2600}
 .sd-ban b{display:block;font-size:17px}.sd-ban small{display:block}
 @media(min-width:900px){#side{transform:none}#ov{display:none!important}body{padding-left:300px}#burger{display:none}}
 .kitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;cursor:pointer;color:inherit;font-size:15px}
@@ -421,7 +422,8 @@ html{-webkit-text-size-adjust:100%}
   <div id="fbCfg"><label style="display:none">Chave da API (apiKey)<input id="fbKey" autocomplete="off"></label><label style="display:none">Endereço do banco (databaseURL)<input id="fbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off"></label>
    <div class="fg"><label>E-mail de acesso<input id="fbMail" type="email" autocomplete="username"></label><label>Senha<input id="fbPass" type="password" autocomplete="current-password"></label></div>
    <div class="row"><button class="b" id="fbIn" type="button">Entrar</button><button class="b s bord" id="fbUp" type="button">Criar conta</button></div></div>
-  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div><div id="fbEsp" style="margin-top:14px"><b>Espaço do banco de dados</b><div class="bar"><i id="fbEspB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="fbEspT"></p><p class="dica" style="margin:6px 0 0">Espaço oferecido pelo plano gratuito do Firebase: 1 GB (o Google não informa ao aplicativo o limite exato da sua conta). O uso é aproximado e conta os dados desta loja (produtos, vendas, fotos e logo).</p></div></div>
+  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div><div id="fbBk" style="margin-top:14px"><b>Backups diários na nuvem</b><p class="dica" style="margin:4px 0 8px">Uma cópia por dia, dos últimos 30 dias (sem fotos). Serve para voltar a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkNow" type="button">Fazer backup agora</button><button class="b" id="fbBkVer" type="button">Ver backups</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
+  <div id="fbEsp" style="margin-top:14px"><b>Espaço do banco de dados</b><div class="bar"><i id="fbEspB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="fbEspT"></p><p class="dica" style="margin:6px 0 0">Espaço oferecido pelo plano gratuito do Firebase: 1 GB (o Google não informa ao aplicativo o limite exato da sua conta). O uso é aproximado e conta os dados desta loja (produtos, vendas, fotos e logo).</p></div></div>
   <p class="dica" id="fbSt" style="margin:10px 0 0"></p>
   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Como configurar (passo a passo)</summary>
    <ol class="dica" style="padding-left:20px;margin:8px 0 0"><li>Acesse <b>console.firebase.google.com</b> e crie um projeto (pode desativar o Google Analytics).</li>
@@ -541,7 +543,10 @@ $('#pgBox').onclick=()=>show('hist');
 (function(){const c=$('#car'),D=[...document.querySelectorAll('#dots i')];
  const mark=()=>{const i=Math.round(c.scrollLeft/(c.clientWidth+12));D.forEach((d,k)=>d.classList.toggle('on',k==i))};
  c.addEventListener('scroll',mark,{passive:true});D.forEach(d=>d.onclick=()=>c.scrollTo({left:(+d.dataset.i)*(c.clientWidth+12),behavior:'smooth'}))})();
-function rInicio(){rHero();rFiResumo();rPgResumo();rEstCard();$('#guia').hidden=db.prods.length>0}
+function rBkAviso(){const e=$('#bkBan');if(!e)return;const u=db.cfg.ultExport||0,d=u?Math.floor((Date.now()-u)/864e5):0,tem=db.prods.length||db.sales.length,av=!!(tem&&(!u||d>=7));
+ e.classList.toggle('aviso',av);e.querySelector('b').textContent=av?'Hora de fazer backup':'Faça o backup';
+ e.querySelector('small').textContent=av?(u?'Faz '+d+' dias sem salvar o arquivo':'Você ainda não salvou o arquivo')+(fbOn()?' · a nuvem guarda 1 cópia por dia':' · exporte seus dados e fotos'):'Exporte seus dados e fotos'}
+function rInicio(){rBkAviso();rHero();rFiResumo();rPgResumo();rEstCard();$('#guia').hidden=db.prods.length>0}
 let vistaEst='grade';try{vistaEst=localStorage.getItem('estq_vis')=='lista'?'lista':'grade'}catch(e){}
 function rEst(){
  const q=nz($('#busca').value).trim(),low=db.prods.filter(p=>p.qtd<p.ideal),hoje=dkey(Date.now());
@@ -2346,7 +2351,7 @@ async function compartilhar(f,titulo,txt){const pode=a=>navigator.canShare&&navi
 function expDados(){return JSON.stringify({app:'controle-estoque',formato:1,exportadoEm:new Date().toISOString(),dados:db})}
 function expArquivo(){return new File([expDados()],'estoque-completo-'+dkey(Date.now())+'.json',{type:'application/json'})}
 function resumoDb(d){const f=d.prods.filter(p=>p.foto).length;return d.prods.length+' produto(s), '+f+' foto(s), '+d.sales.length+' venda(s), '+(d.entradas||[]).length+' entrada(s) de estoque'}
-$('#expBtn').onclick=()=>{try{const f=expArquivo();baixa(f,f.name);$('#impSt').textContent='Arquivo exportado: '+resumoDb(db)+'. Tamanho: '+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB')+'.'}catch(e){alert('Não foi possível exportar. Tente novamente.')}};
+$('#expBtn').onclick=()=>{try{const f=expArquivo();baixa(f,f.name);db.cfg.ultExport=Date.now();save();rBkAviso();$('#impSt').textContent='Arquivo exportado: '+resumoDb(db)+'. Tamanho: '+(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB')+'.'}catch(e){alert('Não foi possível exportar. Tente novamente.')}};
 function lerImport(t){
  const m=t.indexOf('ESTQ1:');let d;
  if(m>=0)d=JSON.parse(decodeURIComponent(escape(atob(t.slice(m+6).match(/^[A-Za-z0-9+\/=]+/)[0]))));
@@ -2394,7 +2399,7 @@ $('#pdfmSh').onclick=()=>compartilhar(pdfPronto(),'Histórico do estoque',false)
 $('#pdfmX').onclick=()=>$('#pdfm').classList.remove('on');
 $('#hVerRel').onclick=()=>{$('#pdfmC').innerHTML=hisRelHtml();$('#pdfm').classList.add('on')};
 $('#autX').onclick=()=>$('#aut').classList.remove('on');
-$('#burger').onclick=()=>document.body.classList.add('menu');
+$('#burger').onclick=()=>{rBkAviso();document.body.classList.add('menu')};
 const _show=show,navPil=[];let diaIni=dkey(Date.now());
 show=function(t,np){const de=window.aba;if($('#dia').value==diaIni){diaIni=dkey(Date.now());$('#dia').value=diaIni}_show(t);$('#voltar').hidden=(t=='inicio');if(!np&&de&&de!==t){navPil.push(de);if(navPil.length>30)navPil.shift();try{history.pushState({n:1},'')}catch(e){}}};
 function voltarAcao(){if(!$('#fCliPanel').hidden){$('#fCliPanel').hidden=true;return 'sub'}
@@ -2463,8 +2468,30 @@ async function fbEnviar(){await idbHyd;const c=FBc();if(!c||!c.refresh||fbBusy)r
   const d=JSON.parse(JSON.stringify(db)),fotos={};d.prods.forEach(p=>{if(p.foto){fotos[p.id]=p.foto;p.foto='1'}});const logo=d.cfg.logo||'';d.cfg.logo=logo?'1':'';
   for(const id in fotos){const g=fotos[id].length+':'+fotos[id].slice(-24);if(fbSig[id]!==g){await fbPut('fotos/'+id,fotos[id]);fbSig[id]=g}}
   if(logo){const g=logo.length+':'+logo.slice(-24);if(fbSig.__logo!==g){await fbPut('logo',logo);fbSig.__logo=g}}
-  await fbPut('dados',d);await fbPut('meta',{atualizado:db.cfg.atualizado});FB.set({...FBc(),ok:1,ult:db.cfg.atualizado});fbUlt=Date.now();fbStatus('Sincronizado às '+agoraH()+'.')}
+  await fbPut('dados',d);await fbPut('meta',{atualizado:db.cfg.atualizado});FB.set({...FBc(),ok:1,ult:db.cfg.atualizado});fbUlt=Date.now();fbStatus('Sincronizado às '+agoraH()+'.');fbBackupDia().catch(()=>{})}
  catch(e){fbStatus(e.expirou?e.message:'Não foi possível enviar: '+e.message,true)}fbBusy=false}
+const fbDataBk=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4)+(x.length>10?' (antes de restaurar)':'');
+const fbBkChaves=async()=>Object.keys(await fbJson((await fbU('backups')).replace('.json?','.json?shallow=true&'))||{}).sort();
+async function fbBackupDia(forcar,suf){const c=FBc();if(!c||!c.refresh||!c.ok)return false;const dia=dkey(Date.now());let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
+ if(!forcar&&u===dia)return false;
+ const d=JSON.parse(JSON.stringify(db));d.prods.forEach(p=>{p.foto=p.foto?'1':''});if(d.cfg.logo)d.cfg.logo='1';
+ await fbPut('backups/'+dia+(suf||''),d);try{localStorage.setItem('jls_bkn',dia)}catch(e){}
+ const k=await fbBkChaves();for(const x of k.slice(0,Math.max(0,k.length-30)))await fbJson(await fbU('backups/'+x),{method:'DELETE'});
+ return true}
+async function fbBkLista(){const L=$('#fbBkL');L.textContent='Carregando...';
+ try{const k=(await fbBkChaves()).reverse();L.innerHTML=k.length?k.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0"><span>${fbDataBk(x)}</span><button class="b" data-bk="${x}" type="button">Restaurar</button></div>`).join(''):'<p class="dica">Ainda não há backups. O primeiro é feito hoje, depois da sincronização.</p>'}
+ catch(e){L.textContent='Não foi possível carregar: '+e.message}}
+async function fbBkRestaura(x){if(fbBusy)return alert('Aguarde a sincronização terminar.');
+ try{fbStatus('Baixando backup...');const d=await fbGet('backups/'+x);if(!d)throw new Error('Backup vazio.');d.prods=d.prods||[];d.sales=d.sales||[];d.entradas=d.entradas||[];
+  if(!confirm('Restaurar o backup de '+fbDataBk(x)+'?\n\nNo backup: '+d.prods.length+' produto(s) e '+d.sales.length+' venda(s).\nAgora: '+db.prods.length+' produto(s) e '+db.sales.length+' venda(s).\n\nOs dados atuais serão substituídos, mas antes guardo uma cópia deles na lista ("antes de restaurar").'))return fbStatus('Restauração cancelada.');
+  await fbBackupDia(true,'-antes');
+  const fotos=(await fbGet('fotos'))||{},cur=new Map(db.prods.map(p=>[p.id,p.foto]));
+  d.prods=d.prods.map(p=>({...p,foto:cur.get(p.id)||fotos[p.id]||''}));d.cfg=d.cfg||{};d.cfg.donos=d.cfg.donos||[];if(db.cfg.logo)d.cfg.logo=db.cfg.logo;else delete d.cfg.logo;d.cfg.atualizado=Date.now();
+  await fotoSync(d.prods);localStorage.setItem(LSK,lsStr(d));fbRecarrega();await fbEnviar();fbStatus('Backup de '+fbDataBk(x)+' restaurado.');fbBkLista()}
+ catch(e){fbStatus('Não foi possível restaurar: '+e.message,true)}}
+$('#fbBkNow').onclick=async()=>{try{fbStatus('Salvando backup...');await fbBackupDia(true);fbStatus('Backup de hoje salvo na nuvem.');fbBkLista()}catch(e){fbStatus('Não foi possível salvar o backup: '+e.message,true)}};
+$('#fbBkVer').onclick=fbBkLista;
+$('#fbBkL').onclick=e=>{const b=e.target.closest('[data-bk]');if(b)fbBkRestaura(b.dataset.bk)};
 function fbRecarrega(){/* aplica os dados da nuvem sem sair da tela em que o usuario esta */
  try{const n=lsGet();if(!n)throw 0;normDb(n);migExc(n.cfg);
   const y=window.scrollY,t=window.aba||'inicio';db=n;ajustaVinculos();show(t,true);rLogo();rFb();scrollTo(0,y);fbStatus('Sincronizado às '+agoraH()+'.')}
@@ -2501,7 +2528,7 @@ async function fbSincronizar(){await idbHyd;const c=FBc();if(!c||!c.refresh||fbB
   if(ult!==undefined&&m.atualizado>ult&&loc>ult)return await fbMesclar(m);
   if(m.atualizado>loc)return await fbBaixar(m);
   if(loc>m.atualizado)return await fbEnviar();
-  fbUlt=Date.now();fbStatus('Tudo sincronizado às '+agoraH()+'.')}
+  fbUlt=Date.now();fbStatus('Tudo sincronizado às '+agoraH()+'.');fbBackupDia().catch(()=>{})}
  catch(e){fbStatus(e.message,true)}}
 function rFb(){const c=FBc(),on=!!(c&&c.refresh);$('#fbCfg').hidden=on;$('#fbOn').hidden=!on;if(c){$('#fbKey').value=c.key||'';$('#fbUrl').value=c.url||'';$('#fbMail').value=c.email||''}$('#fbWho').textContent=on?'Conectado como '+c.email:'';fbEspaco()}
 async function fbEntrar(modo){const key=$('#fbKey').value.trim(),url=$('#fbUrl').value.trim().replace(/\/+$/,''),email=$('#fbMail').value.trim(),senha=$('#fbPass').value;
