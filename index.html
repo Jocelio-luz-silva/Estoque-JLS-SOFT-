@@ -245,6 +245,14 @@ body.menu #side{transform:none}
 .pkl .pk-pr{color:var(--blue);font-size:18px;margin-top:2px}
 .pkl .pk-n{margin:6px 0 2px}
 .pkl .ac{padding-top:8px}.pk .ac .rp{flex:1 1 100%;order:-1;font-size:14px;padding:9px 8px}
+/* escolha do cliente com busca dentro */
+.fcombo{margin-bottom:10px}.fcl{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+.fcb{width:100%;text-align:left;padding:9px 34px 9px 10px;border:1px solid #a9d9e6;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134e60' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;font:inherit;color:#134e60;cursor:pointer}
+#fCliPanel{margin-top:4px;border:1px solid var(--blue);border-radius:10px;background:#fff;padding:8px;box-shadow:0 4px 14px rgba(4,90,115,.25)}
+#fCliPanel input{margin:0 0 6px}
+#fCliList{max-height:240px;overflow:auto}
+#fCliList .fi{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;color:#134e60;cursor:pointer}
+#fCliList .fi:active,#fCliList .fi:hover{background:#dff6fb}#fCliList .fi small{color:var(--mut);white-space:nowrap}
 /* estoque: fotos maiores (grade e lista) */
 #tbEst.pgrid:not(.vlista),#tbProd.pgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 @media(max-width:600px){#tbEst.pgrid:not(.vlista),#tbProd.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -334,7 +342,7 @@ html{-webkit-text-size-adjust:100%}
    <label><input type="radio" name="pg" value="din" checked>Dinheiro</label><label><input type="radio" name="pg" value="pix">Pix</label>
    <label><input type="radio" name="pg" value="cre">Cartão de crédito</label><label><input type="radio" name="pg" value="deb">Cartão de débito</label><label style="grid-column:1/3"><input type="radio" name="pg" value="fia">Fiado (anotar na conta do cliente)</label></div>
   <label id="parcW" hidden>Parcelas<select id="parc"></select></label>
-  <div id="fiW" hidden><label>Escolha o cliente<input id="fBusca" type="search" placeholder="🔎 Buscar cliente" autocomplete="off" style="margin-bottom:6px"><select id="fCli"></select></label><div class="dica" id="fSaldo" style="margin:-4px 0 8px"></div>
+  <div id="fiW" hidden><div class="fcombo"><span class="fcl">Escolha o cliente</span><button type="button" id="fCliBtn" class="fcb">Escolha o cliente...</button><div id="fCliPanel" hidden><input id="fBusca" type="search" placeholder="🔎 Buscar cliente" autocomplete="off"><div id="fCliList"></div></div><select id="fCli" hidden></select></div><div class="dica" id="fSaldo" style="margin:-4px 0 8px"></div>
    <label>Quantidade de dias para vencimento<input type="number" id="fDias" min="1" step="1" inputmode="numeric" placeholder="Ex.: 30"></label><div class="dica" style="margin:-4px 0 8px">Se o cliente não pagar nenhum valor depois desses dias, fica em atraso. Se pagar qualquer valor dentro do prazo, aparece “Pagamento em dias”.</div>
    <button class="b s bord sm" id="fNovo" type="button" style="margin-bottom:10px">+ Cadastrar novo cliente</button>
    <div id="fNovoBox" hidden style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px"><label>Nome<input id="fnNome" autocomplete="off"></label><label>WhatsApp (opcional)<input id="fnTel" inputmode="tel" placeholder="(11) 99999-9999"></label><div class="row"><button class="b" id="fnSalva" type="button">Salvar cliente</button><button class="b s" id="fnCancel" type="button">Cancelar</button></div></div></div>
@@ -642,7 +650,7 @@ if(!cart.length)return alert('Adicione ao menos um produto.');
  if(fc&&!FP.confereLimite(fc.id,Math.round(s.total*100)))return;
  items.forEach(i=>db.prods.find(p=>p.id==i.pid).qtd-=i.qtd);db.cfg.ultVenda=s.id;
  if(fc)s.fid=FP.lancaCompra(fc.id,s,parseInt($('#fDias').value,10));
- db.sales.push(s);save();cart=[];$('#cNome').value=$('#cTel').value=$('#dVal').value='';$('#fCli').value='';$('#fDias').value='';$('#fBusca').value='';rVenda();openRec(s)};
+ db.sales.push(s);save();cart=[];$('#cNome').value=$('#cTel').value=$('#dVal').value='';$('#fCli').value='';$('#fDias').value='';$('#fBusca').value='';$('#fCliPanel').hidden=true;fiadoSel();rVenda();openRec(s)};
 
 /* recibo */
 const dt=ts=>new Date(ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
@@ -2103,12 +2111,16 @@ function ajustaVinculos(){if(!db.fiado||!Array.isArray(db.fiado.movs))return;(db
 function mesclaFiado(d){const r=d&&d.fiado;if(!r)return;const f=db.fiado=db.fiado||{clientes:[],movs:[],config:{pix:'',prazo:30}};f.clientes=f.clientes||[];f.movs=f.movs||[];
  (r.clientes||[]).forEach(c=>{if(!f.clientes.some(x=>x.id==c.id))f.clientes.push(c)});(r.movs||[]).forEach(m=>{if(!f.movs.some(x=>x.id==m.id))f.movs.push(m)})}
 function rFiado(){FP.render()}
-function fiadoSel(){const el=$('#fCli'),v=el.value,q=($('#fBusca').value||'').trim().toLowerCase(),L=FP.clientes().slice().sort((a,b)=>a.nome.localeCompare(b.nome)),F=L.filter(c=>!q||c.id==v||c.nome.toLowerCase().includes(q));
- el.innerHTML='<option value="">Escolha o cliente...</option>'+F.map(c=>{const s=FP.saldo(c.id);return `<option value="${c.id}">${esc(c.nome)}${s>0?' - deve '+FP.brl(s):''}</option>`}).join('')+(q&&!F.length?'<option value="" disabled>Nenhum cliente encontrado</option>':'');
- el.value=L.some(c=>c.id==v)?v:'';el.size=q?Math.min(6,F.length+1):0;
+function fiadoSel(){const el=$('#fCli'),v=el.value,q=($('#fBusca').value||'').trim().toLowerCase(),L=FP.clientes().slice().sort((a,b)=>a.nome.localeCompare(b.nome)),F=L.filter(c=>!q||c.nome.toLowerCase().includes(q));
+ el.innerHTML='<option value="">Escolha o cliente...</option>'+L.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+ el.value=L.some(c=>c.id==v)?v:'';
+ $('#fCliList').innerHTML=F.map(c=>{const s=FP.saldo(c.id);return `<button type="button" class="fi" data-id="${c.id}"><span>${esc(c.nome)}</span>${s>0?'<small>deve '+FP.brl(s)+'</small>':''}</button>`}).join('')||'<div class="dica" style="margin:6px">Nenhum cliente encontrado</div>';
+ const c=FP.cli(el.value);$('#fCliBtn').textContent=c?c.nome:'Escolha o cliente...';
  if(!$('#fDias').value)$('#fDias').value=FP.prazo();
- const c=FP.cli(el.value);$('#fSaldo').textContent=c?'Saldo em aberto: '+FP.brl(FP.saldo(c.id))+(c.limite?' · limite '+FP.brl(c.limite):''):''}
-$('#fCli').onchange=()=>{$('#fBusca').value='';fiadoSel()};$('#fBusca').oninput=fiadoSel;
+ $('#fSaldo').textContent=c?'Saldo em aberto: '+FP.brl(FP.saldo(c.id))+(c.limite?' · limite '+FP.brl(c.limite):''):''}
+$('#fCliBtn').onclick=()=>{const p=$('#fCliPanel');p.hidden=!p.hidden;if(!p.hidden){$('#fBusca').value='';fiadoSel();$('#fBusca').focus()}};
+$('#fBusca').oninput=fiadoSel;
+$('#fCliList').onclick=e=>{const b=e.target.closest('[data-id]');if(b){$('#fCli').value=b.dataset.id;$('#fCliPanel').hidden=true;$('#fBusca').value='';fiadoSel()}};
 $('#fNovo').onclick=()=>{$('#fNovoBox').hidden=false;$('#fnNome').focus()};
 $('#fnCancel').onclick=()=>{$('#fNovoBox').hidden=true};
 $('#fnSalva').onclick=()=>{const n=$('#fnNome').value.trim();if(!n)return alert('Informe o nome do cliente.');const c=FP.addCli(n,$('#fnTel').value);
@@ -2384,7 +2396,8 @@ $('#autX').onclick=()=>$('#aut').classList.remove('on');
 $('#burger').onclick=()=>document.body.classList.add('menu');
 const _show=show,navPil=[];let diaIni=dkey(Date.now());
 show=function(t,np){const de=window.aba;if($('#dia').value==diaIni){diaIni=dkey(Date.now());$('#dia').value=diaIni}_show(t);$('#voltar').hidden=(t=='inicio');if(!np&&de&&de!==t){navPil.push(de);if(navPil.length>30)navPil.shift();try{history.pushState({n:1},'')}catch(e){}}};
-function voltarAcao(){if(document.body.classList.contains('menu')){document.body.classList.remove('menu');return 'modal'}
+function voltarAcao(){if(!$('#fCliPanel').hidden){$('#fCliPanel').hidden=true;return 'sub'}
+ if(document.body.classList.contains('menu')){document.body.classList.remove('menu');return 'modal'}
  if($('#zm').classList.contains('on')){zClose();return 'modal'}
  if(window.aba=='fiado'&&FP.back())return 'sub';
  if(!$('#fNovoBox').hidden&&window.aba=='venda'){$('#fNovoBox').hidden=true;return 'sub'}
