@@ -245,6 +245,13 @@ body.menu #side{transform:none}
 .pkl .pk-pr{color:var(--blue);font-size:18px;margin-top:2px}
 .pkl .pk-n{margin:6px 0 2px}
 .pkl .ac{padding-top:8px}.pk .ac .rp{flex:1 1 100%;order:-1;font-size:14px;padding:9px 8px}
+/* estoque: fotos maiores (grade e lista) */
+#tbEst.pgrid:not(.vlista),#tbProd.pgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media(max-width:600px){#tbEst.pgrid:not(.vlista),#tbProd.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tbEst .pk-img,#tbProd .pk-img{aspect-ratio:1/1.1}
+#tbEst .pk-img img,#tbEst .pk-img .ph,#tbProd .pk-img img,#tbProd .pk-img .ph{object-fit:cover}
+#tbEst .pkl .pk-img,#tbProd .pkl .pk-img{flex:0 0 150px;width:150px;min-height:170px;aspect-ratio:auto}
+@media(max-width:420px){#tbEst .pkl .pk-img,#tbProd .pkl .pk-img{flex-basis:132px;width:132px;min-height:150px}}
 #rep{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:12}#rep.on{display:flex}#rep .card{max-width:460px;width:100%;margin:0}
 button.b.h-nv{width:100%;margin-top:12px;background:#2fd2ec;color:#06485f;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}.h-nv svg{width:22px;height:22px}
 .h-dia td{padding:20px 4px 6px;border-bottom:0!important;background:transparent!important}.h-dia b{display:block;font-size:19px;font-weight:600;color:var(--ink)}.h-dia span{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--mut)}
@@ -327,8 +334,8 @@ html{-webkit-text-size-adjust:100%}
    <label><input type="radio" name="pg" value="din" checked>Dinheiro</label><label><input type="radio" name="pg" value="pix">Pix</label>
    <label><input type="radio" name="pg" value="cre">Cartão de crédito</label><label><input type="radio" name="pg" value="deb">Cartão de débito</label><label style="grid-column:1/3"><input type="radio" name="pg" value="fia">Fiado (anotar na conta do cliente)</label></div>
   <label id="parcW" hidden>Parcelas<select id="parc"></select></label>
-  <div id="fiW" hidden><label>Cliente do fiado<select id="fCli"></select></label><div class="dica" id="fSaldo" style="margin:-4px 0 8px"></div>
-   <label>Vencimento do pagamento<input type="date" id="fVenc"></label>
+  <div id="fiW" hidden><label>Escolha o cliente<input id="fBusca" type="search" placeholder="🔎 Buscar cliente" autocomplete="off" style="margin-bottom:6px"><select id="fCli"></select></label><div class="dica" id="fSaldo" style="margin:-4px 0 8px"></div>
+   <label>Quantidade de dias para vencimento<input type="number" id="fDias" min="1" step="1" inputmode="numeric" placeholder="Ex.: 30"></label><div class="dica" style="margin:-4px 0 8px">Se o cliente não pagar nenhum valor depois desses dias, fica em atraso. Se pagar qualquer valor dentro do prazo, aparece “Pagamento em dias”.</div>
    <button class="b s bord sm" id="fNovo" type="button" style="margin-bottom:10px">+ Cadastrar novo cliente</button>
    <div id="fNovoBox" hidden style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px"><label>Nome<input id="fnNome" autocomplete="off"></label><label>WhatsApp (opcional)<input id="fnTel" inputmode="tel" placeholder="(11) 99999-9999"></label><div class="row"><button class="b" id="fnSalva" type="button">Salvar cliente</button><button class="b s" id="fnCancel" type="button">Cancelar</button></div></div></div>
   <label>Nome do cliente (opcional)<input id="cNome" list="cNomes" autocomplete="off"><datalist id="cNomes"></datalist></label>
@@ -353,7 +360,8 @@ html{-webkit-text-size-adjust:100%}
  <div class="card"><p class="dica">Veja o que foi vendido em cada dia e mande o resumo para os proprietários.</p><div class="row"><label style="margin:0">Data<input type="date" id="dia"></label></div>
  <div class="stats" id="rs" style="margin-top:14px"></div>
  <h2>Enviar relatório aos proprietários</h2><div class="row" id="envDonos"></div></div>
- <div class="card"><h2>Vendas do dia</h2><p class="dica" id="relDia" style="margin:0 0 8px;font-weight:700"></p><input id="buscaVen" type="search" placeholder="🔎 Buscar por cliente ou produto" autocomplete="off" style="margin-bottom:10px"><div class="tw"><table id="tabVen"><thead><tr><th>Hora</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead><tbody id="tbVen"></tbody></table></div></div>
+ <input id="buscaVen" type="search" placeholder="🔎 Buscar por cliente ou produto" autocomplete="off" style="margin:0 0 12px">
+ <div class="card"><h2>Vendas do dia</h2><p class="dica" id="relDia" style="margin:0 0 8px;font-weight:700"></p><div class="tw"><table id="tabVen"><thead><tr><th>Hora</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead><tbody id="tbVen"></tbody></table></div></div>
 </section>
 
 <section id="hist">
@@ -629,12 +637,12 @@ $('#fin').onclick=()=>{
 if(!cart.length)return alert('Adicione ao menos um produto.');
  const pay=$('input[name=pg]:checked').value,items=cart.map(c=>{const p=db.prods.find(x=>x.id==c.pid);return {pid:p.id,ref:p.ref,marca:p.marca,qtd:c.qtd,preco:p.venda,custo:p.compra}});
  if(items.some(i=>i.qtd>db.prods.find(p=>p.id==i.pid).qtd))return alert('Estoque insuficiente para algum item.');
- let fc=null;if(pay=='fia'){fc=FP.cli($('#fCli').value);if(!fc)return alert('Escolha o cliente do fiado ou cadastre um novo.');if(!$('#fVenc').value)return alert('Informe a data de vencimento do fiado.')}
+ let fc=null;if(pay=='fia'){fc=FP.cli($('#fCli').value);if(!fc)return alert('Escolha o cliente do fiado ou cadastre um novo.');if(!(parseInt($('#fDias').value,10)>0))return alert('Informe a quantidade de dias para vencimento.')}
  const sub0=cartTotal(),desc0=descVal(),s={id:Math.max(db.sales.reduce((m,x)=>Math.max(m,+x.id||0),0),+db.cfg.ultVenda||0)+1,ts:Date.now(),cliente:fc?fc.nome:$('#cNome').value.trim(),tel:fc?FP.fmtTel(fc.telefone):$('#cTel').value,pay,parc:pay=='cre'?+$('#parc').value:1,items,sub:sub0,desc:desc0,total:r2(sub0-desc0),loja:loja(),slg:db.cfg.slogan||''};
  if(fc&&!FP.confereLimite(fc.id,Math.round(s.total*100)))return;
  items.forEach(i=>db.prods.find(p=>p.id==i.pid).qtd-=i.qtd);db.cfg.ultVenda=s.id;
- if(fc)s.fid=FP.lancaCompra(fc.id,s,$('#fVenc').value);
- db.sales.push(s);save();cart=[];$('#cNome').value=$('#cTel').value=$('#dVal').value='';$('#fCli').value='';$('#fVenc').value='';rVenda();openRec(s)};
+ if(fc)s.fid=FP.lancaCompra(fc.id,s,parseInt($('#fDias').value,10));
+ db.sales.push(s);save();cart=[];$('#cNome').value=$('#cTel').value=$('#dVal').value='';$('#fCli').value='';$('#fDias').value='';$('#fBusca').value='';rVenda();openRec(s)};
 
 /* recibo */
 const dt=ts=>new Date(ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
@@ -910,7 +918,7 @@ $('#hPdf').onclick=()=>{const f=pdfPronto();baixa(f,f.name)};
 const FP=(function(){
 'use strict';
 const root=document.getElementById('fiado').attachShadow({mode:'open'});
-root.innerHTML="<style>/* Fiado Pro \u2014 JLS SOFT \u00b7 tema ciano / azul-petr\u00f3leo */\n:host{\n  --bg:#2fd0ec;        /* fundo ciano */\n  --bar:#045a73;       /* barras e destaques escuros */\n  --card:#ffffff; --card2:#effafe; --field:#f3fbfe; --line:#cdeaf2;\n  --txt:#0b4357; --mut:#527f8e;\n  --accent:#007b9a; --accent2:#2fd0ec; --cyan:#84efff;\n  --ok:#0f9a64; --warn:#b97900; --bad:#d3344a;\n  --r:16px; --nav:64px;\n  --sombra:0 2px 8px rgba(4,90,115,.14);\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:host{display:block;color:var(--txt);font:16px/1.45 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\nbutton,input,select,textarea{font:inherit;color:inherit}\nh1,h2,h3,p{margin:0}\n::placeholder{color:#8fb0bb}\n\n/* \u00e1reas */\nmain{max-width:760px;margin:0 auto;padding:0 0 40px}\n.view{display:none}.view.active{display:block;animation:in .2s ease}\n@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n.title{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}\n.title h2{font-size:1.15rem;color:var(--bar)}\n.sec{margin:20px 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--bar);font-weight:700}\nmain .hint,main .empty{color:var(--bar)}\n\n/* cart\u00f5es */\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sombra)}\n.kpi small{display:block;color:var(--mut);font-size:.75rem}\n.kpi b{display:block;font-size:1.3rem;margin-top:2px}\n.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}\n\n/* bot\u00f5es */\n.btn{border:1px solid var(--line);background:#fff;color:var(--txt);padding:11px 16px;border-radius:12px;cursor:pointer;\n  font-weight:600;min-height:46px}\n.btn:active{transform:scale(.97)}\n.btn.primary{background:var(--accent);border:0;color:#fff}\n.btn.green{background:var(--ok);border:0;color:#fff}\n.btn.danger{color:var(--bad);border-color:#f2b8c0;background:#fff}\n.btn.ghost{background:transparent;border-color:rgba(4,90,115,.35)}\n.btn.sm{padding:8px 12px;font-size:.85rem;min-height:40px}\n.btn.block{display:block;width:100%;margin-top:14px}\n.row{display:flex;gap:8px;flex-wrap:wrap}\n.row>.btn{flex:1;min-width:120px}\n\n/* listas */\n.list{display:flex;flex-direction:column;gap:8px}\n.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sombra);\n  border-radius:14px;padding:12px;cursor:pointer;text-align:left;width:100%}\n.item .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;\n  background:var(--card2);color:var(--accent)}\n.item .mid{flex:1;min-width:0}\n.item .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.item .mid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}\n.item .end{text-align:right;flex:none}\n.item .end b{display:block}\n.badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:3px}\n.badge.ok{background:#d9f5e8;color:#0a7a50}.badge.bad{background:#ffe0e4;color:#c0283c}\n.badge.warn{background:#fff0c9;color:#8a5a00}.badge.info{background:#d4f0f9;color:#00718f}\n.empty{text-align:center;color:var(--mut);padding:28px 10px}\n\n/* filtros */\n.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:8px 0}\n.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:99px;padding:7px 14px;\n  cursor:pointer;font-size:.88rem}\n.chip.on{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:700}\n.search{width:100%}\n\n/* formul\u00e1rios */\n.form{display:flex;flex-direction:column;gap:12px}\nlabel{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:var(--mut)}\ninput,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--txt);\n  width:100%;font-size:1rem}\ninput:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}\n.hint{font-size:.85rem;color:var(--mut)}\n.formas{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.formas legend{font-size:.85rem;color:var(--mut);margin-bottom:6px;padding:0}\n.forma{position:relative}\n.forma input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}\n.forma span{display:block;text-align:center;padding:12px 6px;border:1px solid var(--line);border-radius:12px;\n  background:var(--field);color:var(--txt);font-size:.9rem}\n.forma input:checked + span{border-color:var(--accent);background:#d9f1f8;color:var(--accent);font-weight:700}\n.forma input:focus-visible + span{outline:2px solid var(--accent)}\n.pk-list{display:flex;flex-direction:column;gap:6px;margin-top:-4px}\n.pk{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;padding:13px 12px;\n  border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;color:var(--txt)}\n.pk small{color:var(--mut)}\ndetails summary{cursor:pointer;color:var(--mut);font-size:.85rem;padding:4px 0}\n\n/* modal */\ndialog{border:0;padding:0;background:var(--card);color:var(--txt);width:min(560px,100%);max-height:92dvh;\n  border-radius:22px 22px 0 0;margin:auto auto 0;overflow:auto}\ndialog::backdrop{background:rgba(2,44,58,.6)}\n.modal-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;\n  background:var(--card);border-bottom:1px solid var(--line);z-index:2}\n.modal-head h2{font-size:1.05rem}\n.x{background:var(--card2);color:var(--txt);border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}\n#mBody{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}\n.saldo-box{text-align:center;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:12px}\n.saldo-box b{font-size:1.9rem;display:block}\n.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}\n.saldo-box .tres small{display:block;color:var(--mut);font-size:.7rem}\n.saldo-box .tres b{font-size:1rem}\n.mov{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}\n.mov .mid{flex:1;min-width:0}.mov .mid small{color:var(--mut)}\n.mov .v{font-weight:700;white-space:nowrap}\n.mov .mini,.compra .mini{background:none;border:0;cursor:pointer;padding:6px;font-size:1.05rem}\n.linha{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}\n.linha .l-nome{grid-column:1/-1}\n.linha .sub{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}\n.compra{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}\n.compra.paga{border-color:#9fdcc0;background:#e9f9f1}\n.compra .top{display:flex;align-items:center;gap:8px}.compra .top b:first-child{flex:1}\n.itens{margin:6px 0;padding:0;list-style:none;font-size:.9rem}\n.itens li{display:flex;justify-content:space-between;gap:8px}\n.itens li span:last-child{color:var(--mut)}\n\n/* abas do Fiado */\n.ftabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}\n.ftabs button{white-space:nowrap;border:1.5px solid rgba(4,90,115,.35);background:#fff;color:var(--txt);border-radius:99px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:.9rem}\n.ftabs button.on{background:var(--bar);border-color:var(--bar);color:#fff}\n\n#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);opacity:0;\n  background:var(--bar);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:100;pointer-events:none;\n  transition:.25s;max-width:90vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}\n#toast.show{opacity:1;transform:translateX(-50%)}\n\n/* tela inicial */\n.hero{background:linear-gradient(135deg,#055f79,#0e86a1);border:0;color:#fff;text-align:center;padding:20px 18px}\n.hero small{color:var(--cyan);text-transform:uppercase;letter-spacing:.18em;font-size:.72rem}\n.hero b{display:block;font-size:2.3rem;margin:2px 0 8px;color:#fff}\n.hero-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:.9rem}\n.hero .bad{color:#ffc2ca}.hero .ok{color:#9af5cf}.hero .mut{color:#d6f3fa}\n.acoes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}\n.big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 1px;border-radius:14px;\n  border:1px solid var(--line);background:#fff;color:var(--txt);font-weight:700;font-size:.64rem;line-height:1.15;\n  text-align:center;cursor:pointer;box-shadow:var(--sombra)}\n.big span{font-size:1.25rem}.big:active{transform:scale(.96)}\n.big.green{background:var(--ok);color:#fff;border:0}\n.big.primary{background:var(--accent);color:#fff;border:0}\n.hoje{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.hoje .kpi b{font-size:1.15rem}\n@media (max-width:430px){.item{gap:8px;padding:10px}.item .av{display:none}.item .btn.sm{padding:8px 10px;min-width:40px}}\n\n[hidden]{display:none!important}\n\n@media (min-width:700px){dialog{margin:auto;border-radius:22px}}\n\n</style><div class=\"ftabs\" role=\"tablist\"><button data-act=\"nav\" data-view=\"dashboard\">\ud83c\udfe0 In\u00edcio</button><button data-act=\"nav\" data-view=\"clientes\">\ud83d\udc65 Clientes</button><button data-act=\"nav\" data-view=\"recebimentos\">\ud83e\uddfe Recebidos</button><button data-act=\"nav\" data-view=\"config\">\u2699\ufe0f Ajustes</button></div>\n<main id=\"app\"><section id=\"v-dashboard\" class=\"view active\"></section><section id=\"v-clientes\" class=\"view\"></section><section id=\"v-recebimentos\" class=\"view\"></section><section id=\"v-config\" class=\"view\"></section></main>\n<dialog id=\"modal\"><div class=\"modal-head\"><h2 id=\"mTitle\"></h2><button class=\"x\" data-act=\"fechar\" aria-label=\"Fechar\">\u2715</button></div><div id=\"mBody\"></div></dialog>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>";
+root.innerHTML="<style>/* Fiado Pro \u2014 JLS SOFT \u00b7 tema ciano / azul-petr\u00f3leo */\n:host{\n  --bg:#2fd0ec;        /* fundo ciano */\n  --bar:#045a73;       /* barras e destaques escuros */\n  --card:#ffffff; --card2:#effafe; --field:#f3fbfe; --line:#cdeaf2;\n  --txt:#0b4357; --mut:#527f8e;\n  --accent:#007b9a; --accent2:#2fd0ec; --cyan:#84efff;\n  --ok:#0f9a64; --warn:#b97900; --bad:#d3344a;\n  --r:16px; --nav:64px;\n  --sombra:0 2px 8px rgba(4,90,115,.14);\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:host{display:block;color:var(--txt);font:16px/1.45 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\nbutton,input,select,textarea{font:inherit;color:inherit}\nh1,h2,h3,p{margin:0}\n::placeholder{color:#8fb0bb}\n\n/* \u00e1reas */\nmain{max-width:760px;margin:0 auto;padding:0 0 40px}\n.view{display:none}.view.active{display:block;animation:in .2s ease}\n@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n.title{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}\n.title h2{font-size:1.15rem;color:var(--bar)}\n.sec{margin:20px 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--bar);font-weight:700}\nmain .hint,main .empty{color:var(--bar)}\n\n/* cart\u00f5es */\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sombra)}\n.kpi small{display:block;color:var(--mut);font-size:.75rem}\n.kpi b{display:block;font-size:1.3rem;margin-top:2px}\n.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}\n\n/* bot\u00f5es */\n.btn{border:1px solid var(--line);background:#fff;color:var(--txt);padding:11px 16px;border-radius:12px;cursor:pointer;\n  font-weight:600;min-height:46px}\n.btn:active{transform:scale(.97)}\n.btn.primary{background:var(--accent);border:0;color:#fff}\n.btn.green{background:var(--ok);border:0;color:#fff}\n.btn.danger{color:var(--bad);border-color:#f2b8c0;background:#fff}\n.btn.ghost{background:transparent;border-color:rgba(4,90,115,.35)}\n.btn.sm{padding:8px 12px;font-size:.85rem;min-height:40px}\n.btn.block{display:block;width:100%;margin-top:14px}\n.row{display:flex;gap:8px;flex-wrap:wrap}\n.row>.btn{flex:1;min-width:120px}\n\n/* listas */\n.list{display:flex;flex-direction:column;gap:8px}\n.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sombra);\n  border-radius:14px;padding:12px;cursor:pointer;text-align:left;width:100%}\n.item .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;\n  background:var(--card2);color:var(--accent)}\n.item .mid{flex:1;min-width:0}\n.item .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.item .mid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}\n.item .end{text-align:right;flex:none}\n.item .end b{display:block}\n.badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:3px}\n.badge.ok{background:#d9f5e8;color:#0a7a50}.badge.bad{background:#ffe0e4;color:#c0283c}\n.badge.warn{background:#fff0c9;color:#8a5a00}.badge.info{background:#d4f0f9;color:#00718f}\n.empty{text-align:center;color:var(--mut);padding:28px 10px}\n\n/* filtros */\n.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:8px 0}\n.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:99px;padding:7px 14px;\n  cursor:pointer;font-size:.88rem}\n.chip.on{background:var(--bar);border-color:var(--bar);color:#fff;font-weight:700}\n.search{width:100%}\n\n/* formul\u00e1rios */\n.form{display:flex;flex-direction:column;gap:12px}\nlabel{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:var(--mut)}\ninput,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--txt);\n  width:100%;font-size:1rem}\ninput:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}\n.hint{font-size:.85rem;color:var(--mut)}\n.formas{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.formas legend{font-size:.85rem;color:var(--mut);margin-bottom:6px;padding:0}\n.forma{position:relative}\n.forma input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}\n.forma span{display:block;text-align:center;padding:12px 6px;border:1px solid var(--line);border-radius:12px;\n  background:var(--field);color:var(--txt);font-size:.9rem}\n.forma input:checked + span{border-color:var(--accent);background:#d9f1f8;color:var(--accent);font-weight:700}\n.forma input:focus-visible + span{outline:2px solid var(--accent)}\n.pk-list{display:flex;flex-direction:column;gap:6px;margin-top:-4px}\n.pk{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;padding:13px 12px;\n  border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;color:var(--txt)}\n.pk small{color:var(--mut)}\ndetails summary{cursor:pointer;color:var(--mut);font-size:.85rem;padding:4px 0}\n\n/* modal */\ndialog{border:0;padding:0;background:var(--card);color:var(--txt);width:min(560px,100%);max-height:92dvh;\n  border-radius:22px 22px 0 0;margin:auto auto 0;overflow:auto}\ndialog::backdrop{background:rgba(2,44,58,.6)}\n.modal-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;\n  background:var(--card);border-bottom:1px solid var(--line);z-index:2}\n.modal-head h2{font-size:1.05rem;flex:1;margin:0 10px}\n.x{background:var(--card2);color:var(--txt);border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}\n#mBody{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}\n.saldo-box{text-align:center;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:12px}\n.saldo-box b{font-size:1.9rem;display:block}\n.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;text-align:center}\n.saldo-box .tres small{display:block;color:var(--mut);font-size:.7rem}\n.saldo-box .tres b{font-size:1rem}\n.mov{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}\n.mov .mid{flex:1;min-width:0}.mov .mid small{color:var(--mut)}\n.mov .v{font-weight:700;white-space:nowrap}\n.mov .mini,.compra .mini{background:none;border:0;cursor:pointer;padding:6px;font-size:1.05rem}\n.linha{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}\n.linha .l-nome{grid-column:1/-1}\n.linha .sub{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}\n.compra{background:#b3ebfa;border:1px solid #2fc3e6;border-radius:14px;padding:10px 12px;margin-bottom:8px}\n.compra.paga{border-color:#2fbf86;background:#b8f2d3}\n.compra .top{display:flex;align-items:center;gap:8px}.compra .top b:first-child{flex:1}\n.itens{margin:6px 0;padding:0;list-style:none;font-size:.9rem}\n.itens li{display:flex;justify-content:space-between;gap:8px}\n.itens li span:last-child{color:var(--mut)}\n\n/* abas do Fiado */\n.ftabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}\n.ftabs button{white-space:nowrap;border:1.5px solid rgba(4,90,115,.35);background:#fff;color:var(--txt);border-radius:99px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:.9rem}\n.ftabs button.on{background:var(--bar);border-color:var(--bar);color:#fff}\n\n#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);opacity:0;\n  background:var(--bar);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:100;pointer-events:none;\n  transition:.25s;max-width:90vw;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}\n#toast.show{opacity:1;transform:translateX(-50%)}\n\n/* tela inicial */\n.hero{background:linear-gradient(135deg,#055f79,#0e86a1);border:0;color:#fff;text-align:center;padding:20px 18px}\n.hero small{color:var(--cyan);text-transform:uppercase;letter-spacing:.18em;font-size:.72rem}\n.hero b{display:block;font-size:2.3rem;margin:2px 0 8px;color:#fff}\n.hero-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:.9rem}\n.hero .bad{color:#ffc2ca}.hero .ok{color:#9af5cf}.hero .mut{color:#d6f3fa}\n.acoes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}\n.big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 1px;border-radius:14px;\n  border:1px solid var(--line);background:#fff;color:var(--txt);font-weight:700;font-size:.64rem;line-height:1.15;\n  text-align:center;cursor:pointer;box-shadow:var(--sombra)}\n.big span{font-size:1.25rem}.big:active{transform:scale(.96)}\n.big.green{background:var(--ok);color:#fff;border:0}\n.big.primary{background:var(--accent);color:#fff;border:0}\n.hoje{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.hoje .kpi b{font-size:1.15rem}\n@media (max-width:430px){.item{gap:8px;padding:10px}.item .av{display:none}.item .btn.sm{padding:8px 10px;min-width:40px}}\n\n[hidden]{display:none!important}\n\n@media (min-width:700px){dialog{margin:auto;border-radius:22px}}\n\n</style><div class=\"ftabs\" role=\"tablist\"><button data-act=\"nav\" data-view=\"dashboard\">\ud83c\udfe0 In\u00edcio</button><button data-act=\"nav\" data-view=\"clientes\">\ud83d\udc65 Clientes</button><button data-act=\"nav\" data-view=\"recebimentos\">\ud83e\uddfe Recebidos</button><button data-act=\"nav\" data-view=\"config\">\u2699\ufe0f Ajustes</button></div>\n<main id=\"app\"><section id=\"v-dashboard\" class=\"view active\"></section><section id=\"v-clientes\" class=\"view\"></section><section id=\"v-recebimentos\" class=\"view\"></section><section id=\"v-config\" class=\"view\"></section></main>\n<dialog id=\"modal\"><div class=\"modal-head\"><button class=\"x\" id=\"mBack\" data-act=\"voltarModal\" aria-label=\"Voltar\" style=\"display:none;font-size:20px;line-height:1\">\u2039</button><h2 id=\"mTitle\"></h2><button class=\"x\" data-act=\"fechar\" aria-label=\"Fechar\">\u2715</button></div><div id=\"mBody\"></div></dialog>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>";
 /* Fiado Pro - regras de negocio
    Regras de negócio puras (sem DOM), para poder testar em Node. Valores em CENTAVOS. */
 const Core = (function (root) {
@@ -943,23 +951,32 @@ const Core = (function (root) {
 
   /* Analisa a conta de um cliente.
      Os pagamentos abatem as compras mais antigas primeiro (FIFO). */
+  /* Vencimento efetivo: conta os dias a partir da compra ou do último pagamento (qualquer valor) feito até a data de referência. */
+  function vencEf(c, pdatas, ref) {
+    if (c.dias == null || c.dias === '') return c.venc;
+    let base = c.data;
+    pdatas.forEach(d => { if (d > base && d <= ref) base = d; });
+    return addDias(base, Number(c.dias));
+  }
   function analisar(movs, clienteId, ref) {
     ref = ref || hoje();
     const meus = movs.filter(m => m.clienteId === clienteId);
     const compras = meus.filter(m => m.tipo === 'compra')
       .sort((a, b) => a.data.localeCompare(b.data) || a.ts - b.ts);
+    const pdatas = meus.filter(m => m.tipo === 'pagamento').map(m => m.data);
     let pago = meus.filter(m => m.tipo === 'pagamento').reduce((s, m) => s + m.valor, 0);
+    const pagou = pago > 0;
     const abertas = [];
     for (const c of compras) {
       const abate = Math.min(pago, c.valor);
       pago -= abate;
       const resta = c.valor - abate;
-      if (resta > 0) abertas.push({ ...c, resta, atraso: Math.max(0, diffDias(ref, c.venc)) });
+      if (resta > 0) { const venc = vencEf(c, pdatas, ref); abertas.push({ ...c, venc, resta, atraso: Math.max(0, diffDias(ref, venc)) }); }
     }
     const saldo = abertas.reduce((s, c) => s + c.resta, 0);
     const vencido = abertas.filter(c => c.atraso > 0).reduce((s, c) => s + c.resta, 0);
     const maxAtraso = abertas.reduce((m, c) => Math.max(m, c.atraso), 0);
-    return { saldo, vencido, maxAtraso, abertas, credito: pago };
+    return { saldo, vencido, maxAtraso, abertas, credito: pago, pagou };
   }
 
   /* Situação de cada compra: os pagamentos quitam as compras mais antigas primeiro.
@@ -983,11 +1000,12 @@ const Core = (function (root) {
   }
   function situacaoCompras(movs, clienteId) {
     const { o, compras } = aloca(movs, clienteId);
+    const pdatas = movs.filter(m => m.clienteId === clienteId && m.tipo === 'pagamento').map(m => m.data);
     return compras.map(c => {
       const ps = o[c.id], pago = ps.reduce((s, x) => s + x.valor, 0), resta = c.valor - pago;
       let quitadaEm = null;
       if (resta === 0) { const ult = ps.reduce((m, x) => x.data > m ? x.data : m, ''); quitadaEm = ult && ult > c.data ? ult : c.data; }
-      return { ...c, pago, resta, quitada: resta === 0, quitadaEm };
+      return { ...c, venc: vencEf(c, pdatas, hoje()), pago, resta, quitada: resta === 0, quitadaEm };
     });
   }
 
@@ -1065,7 +1083,7 @@ const Core = (function (root) {
     if (a.maxAtraso > 0) return [`Atrasado ${a.maxAtraso}d`, 'bad'];
     const prox = Math.min(...a.abertas.map(x => diffDias(x.venc, hoje())));
     if (prox <= 3) return [prox === 0 ? 'Vence hoje' : `Vence em ${prox}d`, 'warn'];
-    return ['Em dia', 'info'];
+    return a.pagou ? ['Pagamento em dias', 'ok'] : ['Em dia', 'info'];
   }
   const badge = a => { const [t, k] = status(a); return `<span class="badge ${k}">${t}</span>`; };
   const resumo = () => FD().clientes.map(c => ({ c, a: conta(c.id) }));
@@ -1237,16 +1255,40 @@ const Core = (function (root) {
 
   /* ---------- modal ---------- */
   const modal = $('#modal');
+  let mStack = [], mCur = null, pend = null, raiz = false, semPush = false, viewStack = [];
   function abrir(titulo, html) {
+    const novo = { t: pend, titulo };
+    if (!modal.open) { mStack = []; try { history.pushState({ n: 1 }, ''); } catch (e) {} }
+    else if (raiz) mStack = [];
+    else if (!semPush && mCur && mCur.t && !/^✅/.test(mCur.titulo) && !/^✅/.test(titulo)) mStack.push(mCur);
+    raiz = false; semPush = false; mCur = novo;
+    $('#mBack').style.display = mStack.length ? '' : 'none';
     $('#mTitle').textContent = titulo;
     $('#mBody').innerHTML = html;
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
   }
-  function fechar() { modalCliente = null; if (modal.open) modal.close(); }
+  function fechar() { modalCliente = null; mStack = []; mCur = null; raiz = false; if (modal.open) modal.close(); }
+  function backModal() {
+    if (!modal.open) return false;
+    const p = mStack.pop();
+    if (!p) { fechar(); return true; }
+    const keep = mStack.slice();
+    pend = p.t; semPush = true;
+    try { p.t(); } catch (e) { semPush = false; } finally { pend = null; }
+    mStack = keep; $('#mBack').style.display = mStack.length ? '' : 'none';
+    return true;
+  }
+  function backFiado() {
+    if (modal.open) return backModal();
+    if (viewStack.length) { view = viewStack.pop(); render(); scrollTo(0, 0); return true; }
+    return false;
+  }
+  function irView(v) { if (v !== view) { viewStack.push(view); if (viewStack.length > 30) viewStack.shift(); } view = v; }
   function voltar(id) { render(); id && cli(id) ? abrirCliente(id) : fechar(); }
   modal.addEventListener('click', e => { if (e.target === modal) fechar(); });
-  modal.addEventListener('close', () => { modalCliente = null; });
+  modal.addEventListener('close', () => { modalCliente = null; mStack = []; mCur = null; });
+  modal.addEventListener('cancel', e => { e.preventDefault(); backModal(); });
 
   /* ---------- cliente ---------- */
   function cardCompra(m) {
@@ -1254,7 +1296,7 @@ const Core = (function (root) {
       || `<li><span style="color:var(--txt)">${esc(m.desc || 'Compra')}</span></li>`;
     const sit = m.quitada
       ? `<small class="ok"><b>✅ CONTA PAGA</b>${m.quitadaEm ? ' em ' + fdata(m.quitadaEm) : ''}</small>`
-      : `<small class="warn">${m.pago > 0 ? `<span style="color:#0a8f4f;font-weight:700">Já pago ${brl(m.pago)}</span> · ` : ''}<span style="color:#d00000;font-weight:700">Falta ${brl(m.resta)}</span> · vence ${fdata(m.venc)}</small>`;
+      : `<small class="warn">${m.pago > 0 ? `<span style="color:#0a8f4f;font-weight:700">Já pago ${brl(m.pago)}</span> · ` : ''}<span style="color:#d00000;font-weight:700">Falta ${brl(m.resta)}</span> · vence ${fdata(m.venc)}${m.dias != null ? (m.venc < hoje() ? ' · <b style="color:#d00000">⚠️ Em atraso</b>' : (m.pago > 0 ? ' · <b style="color:#0a8f4f">✅ Pagamento em dias</b>' : '')) : ''}</small>`;
     return `<div class="compra ${m.quitada ? 'paga' : ''}"><div class="top"><b>📅 ${fdata(m.data)}</b><b>${brl(m.valor)}</b>
       <button class="mini" data-act="editCompra" data-id="${m.id}" title="Editar compra">✏️</button>
       <button class="mini" data-act="delMov" data-id="${m.id}" title="Excluir compra">🗑</button></div>
@@ -1270,6 +1312,7 @@ const Core = (function (root) {
 
   function abrirCliente(id) {
     const c = cli(id); if (!c) return fechar();
+    raiz = true;
     modalCliente = id;
     const a = conta(id), ext = extrato(FD().movs, id);
     const compras = ext.filter(m => m.tipo === 'compra'), pagos = ext.filter(m => m.tipo === 'pagamento');
@@ -1368,9 +1411,8 @@ const Core = (function (root) {
         <details id="dPg"><summary>Já recebeu pagamentos desta compra? (opcional)</summary><div class="form" style="margin-top:8px">
           <div class="hint">Informe cada pagamento com a data em que foi recebido. Eles entram no Histórico de lucros nessas datas.</div>
           <div id="pgl" class="form"></div><button type="button" class="btn" id="addPg">＋ Adicionar pagamento</button></div></details>
-        <details><summary>Prazo para pagar: ${prazo()} dias (mudar)</summary><div class="form" style="margin-top:8px">
-          <label>Vencimento do pagamento<input type="date" name="venc" value="${addDias(hoje(), prazo())}" required></label>
-          <div class="chips">${[7, 15, 30, 45].map(n => `<button type="button" class="chip" data-act="prazo" data-n="${n}">+${n} dias</button>`).join('')}</div></div></details>
+        <label>Quantidade de dias para vencimento<input type="number" name="dias" min="1" step="1" inputmode="numeric" value="${prazo()}" required></label>
+        <div class="chips">${[7, 15, 30, 45].map(n => `<button type="button" class="chip" data-act="prazo" data-n="${n}">${n} dias</button>`).join('')}</div>
         <button class="btn primary block">Registrar compra</button>
         <button type="button" class="btn ghost" data-act="voltar" data-id="${cid || ''}">Cancelar</button>
       </form>`);
@@ -1397,7 +1439,6 @@ const Core = (function (root) {
     $('#addPg').onclick = () => { $('#pgl').insertAdjacentHTML('beforeend', pgLinha()); $('#dPg').open = true; };
     $('#pgl').onclick = e => { const x = e.target.closest('.p-x'); if (x) x.closest('.pgx').remove(); };
     picker(form, clientes, cid);
-    form.data.onchange = () => { form.venc.value = addDias(form.data.value, prazo()); };
     form.onsubmit = e => {
       e.preventDefault();
       const f = new FormData(form), id = f.get('cliente');
@@ -1411,7 +1452,7 @@ const Core = (function (root) {
       const c = cli(id), a = conta(id);
       if (c.limite && a.saldo + valor > c.limite &&
         !confirm(`Passa do limite de ${brl(c.limite)} (ficaria ${brl(a.saldo + valor)}). Lançar mesmo assim?`)) return;
-      if (f.get('venc') < f.get('data')) return toast('Vencimento anterior à compra');
+      const dias = parseInt(f.get('dias'), 10); if (!(dias > 0)) return toast('Informe a quantidade de dias para vencimento');
       const pgs = [...form.querySelectorAll('.pgx')].map(l => ({ v: parseMoney(l.querySelector('.p-v').value), d: l.querySelector('.p-d').value, forma: l.querySelector('.p-f').value })).filter(p => p.v || p.d !== hoje());
       if (pgs.some(p => p.v <= 0 || !p.d)) return toast('Confira valor e data dos pagamentos');
       if (pgs.some(p => p.d > hoje())) return toast('Data de pagamento no futuro');
@@ -1420,7 +1461,7 @@ const Core = (function (root) {
       pgs.forEach((p, i) => FD().movs.push({ id: uid(), clienteId: id, tipo: 'pagamento', valor: p.v, forma: p.forma, data: p.d, obs: '', ts: Date.now() + i + 1, compraId: novoId }));
       FD().movs.push({ id: novoId, clienteId: id, tipo: 'compra', valor, itens,
         desc: itens.map(i => `${fmtQtd(i.qtd)}x ${i.nome}`).join(', '),
-        data: f.get('data'), venc: f.get('venc'), ts: Date.now(), custo: Math.min(valor, parseMoney(f.get('custo') || '0') || 0) });
+        data: f.get('data'), dias, venc: addDias(f.get('data'), dias), ts: Date.now(), custo: Math.min(valor, parseMoney(f.get('custo') || '0') || 0) });
       salvar(); toast('Compra registrada'); voltar(id);
     };
   }
@@ -1826,7 +1867,8 @@ const Core = (function (root) {
 
   /* ---------- ações (delegação de eventos) ---------- */
   const acoes = {
-    nav(d) { view = d.view; render(); scrollTo(0, 0); },
+    nav(d) { irView(d.view); render(); scrollTo(0, 0); },
+    voltarModal() { backModal(); },
     fechar,
     voltar(d) { voltar(d.id); },
     novoCliente() { formCliente(); },
@@ -1858,15 +1900,15 @@ const Core = (function (root) {
       else toast('Compartilhar não está disponível neste navegador');
     },
     msgPadrao() { $('#msgCob').value = TEXTO_COBRANCA; atualizarPrevia(); toast('Mensagem padrão restaurada — toque em Salvar ajustes'); },
-    verClientes() { filtroCli = 'todos'; view = 'clientes'; render(); scrollTo(0, 0); },
-    verDevedores() { filtroCli = 'devendo'; view = 'clientes'; render(); scrollTo(0, 0); },
+    verClientes() { filtroCli = 'todos'; irView('clientes'); render(); scrollTo(0, 0); },
+    verDevedores() { filtroCli = 'devendo'; irView('clientes'); render(); scrollTo(0, 0); },
     addItem() { $('#f')._add(true); },
     delItem(d, t) {
       const f = $('#f'); t.closest('.linha').remove();
       if (!f.querySelector('.linha')) f._add(false);
       f.dispatchEvent(new Event('input'));
     },
-    prazo(d) { const f = $('#f'); f.venc.value = addDias(f.data.value, Number(d.n)); },
+    prazo(d) { const f = $('#f'); f.dias.value = Number(d.n); },
     editMov(d) {
       const m = FD().movs.find(x => x.id === d.id); if (!m || m.tipo !== 'pagamento') return;
       abrir('✏️ Editar pagamento', `
@@ -1909,12 +1951,12 @@ const Core = (function (root) {
            ${fixos.length ? `<div class="hint">Desconto da compra mantido: ${fixos.map(i => esc(i.nome) + ' ' + brl(Math.round(i.qtd * i.preco))).join(', ')}</div>` : ''}
            <label>Custo total dos produtos (R$) <small class="mut">opcional</small><input name="custo" inputmode="numeric" data-money placeholder="0,00" value="${m.custo ? inputMoney(m.custo) : ''}"></label>
            <div class="hint" style="margin-top:-6px">Lucro = valor da compra − custo. Ajuste se mudou as mercadorias.</div>`
-        : `<div class="hint">Compra vinda de uma venda: só data e vencimento podem ser editados.</div>`;
+        : `<div class="hint">Compra vinda de uma venda: só data e dias para vencimento podem ser editados.</div>`;
       abrir('✏️ Editar compra', `
         <form id="fc" class="form">
           <div class="hint">${esc((cli(m.clienteId) || {}).nome || '')}</div>
           <label>Data da compra<input type="date" name="data" value="${m.data}" required></label>
-          <label>Vencimento<input type="date" name="venc" value="${m.venc || m.data}" required></label>
+          <label>Quantidade de dias para vencimento<input type="number" name="dias" min="1" step="1" inputmode="numeric" value="${m.dias != null ? m.dias : Math.max(1, diffDias(m.venc || m.data, m.data))}" required></label>
           ${corpo}
           <button class="btn green block">Salvar alterações</button>
           <button type="button" class="btn ghost" data-act="voltar" data-id="${m.clienteId}">Cancelar</button>
@@ -1923,9 +1965,9 @@ const Core = (function (root) {
       form._lin = () => { const w = document.createElement('div'); w.innerHTML = lin({ nome: '', qtd: 1, preco: 0 }); return w.firstElementChild; };
       form.onsubmit = e => {
         e.preventDefault();
-        const data = form.data.value, venc = form.venc.value;
-        if (!data || !venc) return toast('Informe as datas');
-        if (venc < data) return toast('O vencimento não pode ser antes da compra');
+        const data = form.data.value, dias = parseInt(form.dias.value, 10);
+        if (!data) return toast('Informe a data');
+        if (!(dias > 0)) return toast('Informe a quantidade de dias para vencimento');
         let itens = m.itens, valor = m.valor;
         if (manual) {
           const novos = [...form.querySelectorAll('.le')].map(l => ({ nome: l.querySelector('[name=n]').value.trim(), qtd: parseFloat(String(l.querySelector('[name=q]').value).replace(',', '.')), preco: parseMoney(l.querySelector('[name=p]').value) }));
@@ -1938,7 +1980,7 @@ const Core = (function (root) {
           const dev = somar(todos.filter(x => x.tipo === 'compra')) - m.valor + valor, pg = somar(todos.filter(x => x.tipo === 'pagamento'));
           if (dev < pg) return toast('Total menor que o já pago pelo cliente (' + brl(pg) + ')');
         }
-        m.data = data; m.venc = venc;
+        m.data = data; m.dias = dias; m.venc = addDias(data, dias);
         if (manual) { m.itens = itens; m.valor = valor; m.custo = Math.min(valor, parseMoney(form.custo ? form.custo.value : '0') || 0); m.desc = itens.map(i => `${fmtQtd(i.qtd)}x ${i.nome}`).join(', '); }
         salvar(); toast('Compra atualizada'); voltar(m.clienteId);
       };
@@ -1978,7 +2020,8 @@ const Core = (function (root) {
   root.addEventListener('click', e => {
     const t = e.target.closest('[data-act]');
     if (!t) return;
-    const fn = acoes[t.dataset.act]; if (fn) fn(t.dataset, t);
+    const fn = acoes[t.dataset.act];
+    if (fn) { const d = { ...t.dataset }; pend = () => fn(d, t); try { fn(t.dataset, t); } finally { pend = null; } }
   });
   root.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.item[data-act]')) { e.preventDefault(); e.target.click(); }
@@ -2019,12 +2062,13 @@ const Core = (function (root) {
     return !(c.limite && a.saldo + valor > c.limite) ||
       confirm(`Passa do limite de ${brl(c.limite)} (ficaria ${brl(a.saldo + valor)}). Lançar mesmo assim?`);
   }
-  function lancaCompra(cid, s, venc) {
+  function lancaCompra(cid, s, dias) {
+    dias = Number(dias) > 0 ? Math.round(Number(dias)) : prazo(); const venc = addDias(hoje(), dias);
     const itens = s.items.map(i => ({ nome: i.ref + (i.marca ? ' (' + i.marca + ')' : ''), qtd: i.qtd, preco: Math.round(i.preco * 100) }));
     if (s.desc > 0) itens.push({ nome: 'Desconto', qtd: 1, preco: -Math.round(s.desc * 100) });
     const id = uid();
     FD().movs.push({ id, clienteId: cid, tipo: 'compra', valor: Math.round(s.total * 100), itens,
-      desc: itens.map(i => `${fmtQtd(i.qtd)}x ${i.nome}`).join(', '), data: hoje(), venc, ts: Date.now(), saleId: s.id });
+      desc: itens.map(i => `${fmtQtd(i.qtd)}x ${i.nome}`).join(', '), data: hoje(), venc, dias, ts: Date.now(), saleId: s.id });
     return id;
   }
   function pagos() { const o = {}; FD().clientes.forEach(c => Object.assign(o, aloca(FD().movs, c.id).o)); return o; }
@@ -2048,7 +2092,7 @@ const Core = (function (root) {
   const movsDe = fid => FD().movs.filter(m => m.id === fid || m.compraId === fid);
   const volta = ms => { const ok = ms.filter(m => cli(m.clienteId) && !FD().movs.some(x => x.id === m.id)); FD().movs.push(...ok); salvar(); return ok.length === ms.length; };
   const voltaCli = (c, ms) => { if (!cli(c.id)) FD().clientes.push(c); FD().movs.push(...ms.filter(m => !FD().movs.some(x => x.id === m.id))); salvar(); };
-  return { fixaPagamentos, movsDe, volta, voltaCli, manuais, render, cli, fmtTel, confereLimite, lancaCompra, removeCompra, addCli, situ, pagos, brl, hoje,
+  return { back: backFiado, fixaPagamentos, movsDe, volta, voltaCli, manuais, render, cli, fmtTel, confereLimite, lancaCompra, removeCompra, addCli, situ, pagos, brl, hoje,
     receber: cid => formPagamento(cid), clientes: () => FD().clientes, saldo: id => conta(id).saldo, prazo,
     temFiado: () => FD().clientes.length > 0 || FD().movs.length > 0 };
 
@@ -2059,16 +2103,16 @@ function ajustaVinculos(){if(!db.fiado||!Array.isArray(db.fiado.movs))return;(db
 function mesclaFiado(d){const r=d&&d.fiado;if(!r)return;const f=db.fiado=db.fiado||{clientes:[],movs:[],config:{pix:'',prazo:30}};f.clientes=f.clientes||[];f.movs=f.movs||[];
  (r.clientes||[]).forEach(c=>{if(!f.clientes.some(x=>x.id==c.id))f.clientes.push(c)});(r.movs||[]).forEach(m=>{if(!f.movs.some(x=>x.id==m.id))f.movs.push(m)})}
 function rFiado(){FP.render()}
-function fiadoSel(){const el=$('#fCli'),v=el.value,L=FP.clientes().slice().sort((a,b)=>a.nome.localeCompare(b.nome));
- el.innerHTML='<option value="">Escolha o cliente...</option>'+L.map(c=>{const s=FP.saldo(c.id);return `<option value="${c.id}">${esc(c.nome)}${s>0?' - deve '+FP.brl(s):''}</option>`}).join('');
- el.value=L.some(c=>c.id==v)?v:'';
- if(!$('#fVenc').value)$('#fVenc').value=dkey(Date.now()+FP.prazo()*864e5);
+function fiadoSel(){const el=$('#fCli'),v=el.value,q=($('#fBusca').value||'').trim().toLowerCase(),L=FP.clientes().slice().sort((a,b)=>a.nome.localeCompare(b.nome)),F=L.filter(c=>!q||c.id==v||c.nome.toLowerCase().includes(q));
+ el.innerHTML='<option value="">Escolha o cliente...</option>'+F.map(c=>{const s=FP.saldo(c.id);return `<option value="${c.id}">${esc(c.nome)}${s>0?' - deve '+FP.brl(s):''}</option>`}).join('')+(q&&!F.length?'<option value="" disabled>Nenhum cliente encontrado</option>':'');
+ el.value=L.some(c=>c.id==v)?v:'';el.size=q?Math.min(6,F.length+1):0;
+ if(!$('#fDias').value)$('#fDias').value=FP.prazo();
  const c=FP.cli(el.value);$('#fSaldo').textContent=c?'Saldo em aberto: '+FP.brl(FP.saldo(c.id))+(c.limite?' · limite '+FP.brl(c.limite):''):''}
-$('#fCli').onchange=fiadoSel;
+$('#fCli').onchange=()=>{$('#fBusca').value='';fiadoSel()};$('#fBusca').oninput=fiadoSel;
 $('#fNovo').onclick=()=>{$('#fNovoBox').hidden=false;$('#fnNome').focus()};
 $('#fnCancel').onclick=()=>{$('#fNovoBox').hidden=true};
 $('#fnSalva').onclick=()=>{const n=$('#fnNome').value.trim();if(!n)return alert('Informe o nome do cliente.');const c=FP.addCli(n,$('#fnTel').value);
- $('#fNovoBox').hidden=true;$('#fnNome').value=$('#fnTel').value='';fiadoSel();$('#fCli').value=c.id;fiadoSel()};
+ $('#fNovoBox').hidden=true;$('#fnNome').value=$('#fnTel').value='';$('#fBusca').value='';fiadoSel();$('#fCli').value=c.id;fiadoSel()};
 
 /* ===== histórico de lucros (ligado às vendas do sistema) ===== */
 let lcDe=0,lcPara=0,lcEdit=false,lcNav=[];
@@ -2340,7 +2384,12 @@ $('#autX').onclick=()=>$('#aut').classList.remove('on');
 $('#burger').onclick=()=>document.body.classList.add('menu');
 const _show=show,navPil=[];let diaIni=dkey(Date.now());
 show=function(t,np){const de=window.aba;if($('#dia').value==diaIni){diaIni=dkey(Date.now());$('#dia').value=diaIni}_show(t);$('#voltar').hidden=(t=='inicio');if(!np&&de&&de!==t){navPil.push(de);if(navPil.length>30)navPil.shift();try{history.pushState({n:1},'')}catch(e){}}};
-function voltarAcao(){for(const s of ['#pdfm','#rep','#rec','#aut']){const m=$(s);if(m&&m.classList.contains('on')){m.classList.remove('on');return 'modal'}}
+function voltarAcao(){if(document.body.classList.contains('menu')){document.body.classList.remove('menu');return 'modal'}
+ if($('#zm').classList.contains('on')){zClose();return 'modal'}
+ if(window.aba=='fiado'&&FP.back())return 'sub';
+ if(!$('#fNovoBox').hidden&&window.aba=='venda'){$('#fNovoBox').hidden=true;return 'sub'}
+ if(window.aba=='prod'&&$('#fp').pid.value)limpa();
+ for(const s of ['#pdfm','#rep','#rec','#aut']){const m=$(s);if(m&&m.classList.contains('on')){m.classList.remove('on');return 'modal'}}
  if(window.aba=='hist'&&lcNav.length>0){lcNav.pop();rLuc();scrollTo(0,0);return 'sub'}
  const t=navPil.pop();if(t){show(t,true);return 'tela'}
  if(window.aba!=='inicio'){show('inicio',true);return 'tela'}return ''}
