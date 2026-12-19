@@ -1413,10 +1413,6 @@ const Core = (function (root) {
         <div class="lh"><span>Produto</span><span>Qtd</span><span>Valor unit.</span><span></span></div>
         <div id="linhas" class="form"></div>
         <div class="row"><button type="button" class="btn" data-act="addItem" data-n="1">＋ 1 linha</button><button type="button" class="btn" data-act="addItem" data-n="5">＋ 5 linhas</button></div>
-        <details id="dCola"><summary>📋 Colar lista de produtos</summary><div class="form" style="margin-top:8px">
-          <div class="hint">Uma linha por produto: <b>quantidade, nome e valor unitário</b>. Ex.: <b>2 Sabão em pó 15,00</b>. Sem quantidade, conta 1.</div>
-          <textarea id="colaTxt" rows="5" placeholder="2 Sabão em pó 15,00&#10;1 Amaciante 12,50&#10;3 Esponja 2,00"></textarea>
-          <button type="button" class="btn green" data-act="colarItens">Adicionar tudo à lista</button></div></details>
         <div class="saldo-box" style="margin:0"><small class="mut" id="resQtd"></small><b id="resTotal">R$ 0,00</b><small class="mut">valor total da compra</small></div>
         <label>Custo total dos produtos (R$) <small class="mut">opcional</small><input name="custo" inputmode="numeric" data-money placeholder="0,00"></label>
         <div class="hint" style="margin-top:-6px">Lucro = valor da compra − custo. Se deixar vazio, tudo o que o cliente pagar conta como lucro.</div>
@@ -1436,21 +1432,6 @@ const Core = (function (root) {
         <input class="l-preco" inputmode="numeric" data-money placeholder="0,00" aria-label="Valor unitário">
         <button type="button" class="btn ghost sm x" data-act="delItem" aria-label="Remover linha">✕</button><b class="l-sub" hidden></b></div>`;
     form._add = foco => { box.insertAdjacentHTML('beforeend', linhaHtml()); if (foco) box.lastElementChild.querySelector('.l-nome').focus(); };
-    form._colar = () => {
-      const ln = ($('#colaTxt').value || '').split('\n').map(x => x.trim()).filter(Boolean), ruins = [];
-      let n = 0;
-      ln.forEach(t => {
-        const m = t.match(/^(?:(\d+(?:[.,]\d+)?)\s*x?\s+)?(.+?)\s+(?:R\$\s*)?(\d+(?:[.,]\d{1,2})?)$/i);
-        if (!m) { ruins.push(t); return; }
-        let vazia = [...box.querySelectorAll('.linha')].find(l => !l.querySelector('.l-nome').value.trim() && !parseMoney(l.querySelector('.l-preco').value));
-        if (!vazia) { form._add(false); vazia = box.lastElementChild; }
-        vazia.querySelector('.l-nome').value = m[2].trim(); vazia.querySelector('.l-qtd').value = m[1] || '1';
-        vazia.querySelector('.l-preco').value = m[3].includes(',') || m[3].includes('.') ? m[3].replace('.', ',') : m[3] + ',00'; n++;
-      });
-      $('#colaTxt').value = ruins.join('\n'); form.dispatchEvent(new Event('input'));
-      toast(n ? `${n} produto(s) adicionados` + (ruins.length ? ` · ${ruins.length} linha(s) não entendida(s)` : '') : 'Nenhuma linha entendida. Use: quantidade, nome e valor');
-      if (n && !ruins.length) $('#dCola').open = false;
-    };
     const ler = () => [...box.querySelectorAll('.linha')].map(l => ({ el: l, nome: l.querySelector('.l-nome').value.trim(),
       qtd: parseFloat(l.querySelector('.l-qtd').value.replace(',', '.')) || 0, preco: parseMoney(l.querySelector('.l-preco').value) }));
     const calc = () => {
@@ -1931,7 +1912,6 @@ const Core = (function (root) {
     verClientes() { filtroCli = 'todos'; irView('clientes'); render(); scrollTo(0, 0); },
     verDevedores() { filtroCli = 'devendo'; irView('clientes'); render(); scrollTo(0, 0); },
     addItem(d) { const f = $('#f'), n = Math.min(10, parseInt(d.n, 10) || 1); for (let i = 0; i < n; i++) f._add(false); const L = f.querySelectorAll('#linhas .linha'); L[L.length - n].querySelector('.l-nome').focus(); },
-    colarItens() { $('#f')._colar(); },
     delItem(d, t) {
       const f = $('#f'); t.closest('.linha').remove();
       if (!f.querySelector('.linha')) f._add(false);
