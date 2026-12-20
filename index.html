@@ -432,7 +432,7 @@ html{-webkit-text-size-adjust:100%}
    <div class="pay" style="margin-top:6px"><label><input type="radio" name="impModo" value="mesclar" checked>Mesclar<small style="display:block;opacity:.8">junta com o que já existe</small></label><label><input type="radio" name="impModo" value="substituir">Substituir<small style="display:block;opacity:.8">apaga e usa só o arquivo</small></label></div></div>
   <div class="row"><button class="b" id="expBtn" type="button">Exportar tudo</button><label class="b" style="margin:0;cursor:pointer;display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:10px 16px;font-weight:600;font-size:inherit">Importar tudo<input type="file" id="impFile" accept=".json,.estq,application/json,text/plain,.pdf,application/pdf" hidden></label></div>
   <div style="margin:16px 0 0"><button class="b" id="snVer" type="button" style="width:100%">Cópias automáticas deste aparelho</button><div id="snL" hidden></div></div>
-  <p class="dica" id="impSt style="margin:10px 0 0"></p></div>
+  <p class="dica" id="impSt" style="margin:10px 0 0"></p></div>
  <div class="card"><h2>Proprietários</h2><label>Instagram da empresa (aparece no rodapé do comprovante)<input id="insta" placeholder="@suaempresa" autocapitalize="none" autocorrect="off"></label><p class="dica">Eles recebem o resumo das vendas no WhatsApp.</p>
   <div class="fg"><label>Nome<input id="dNome"></label><label>WhatsApp com DDD<input id="dTel" inputmode="tel" placeholder="(11) 99999-9999"></label></div>
   <button class="b" id="addDono">Adicionar proprietário</button><div id="donos" style="margin-top:12px"></div></div>
@@ -2522,7 +2522,7 @@ async function fbBkLista(){const L=$('#fbBkL');L.textContent='Carregando...';
  catch(e){L.textContent='Não foi possível carregar: '+e.message}}
 async function fbBkRestaura(x){if(fbBusy)return alert('Aguarde a sincronização terminar.');
  try{fbStatus('Baixando backup...');const d=await fbGet('backups/'+x);if(!d)throw new Error('Backup vazio.');d.prods=d.prods||[];d.sales=d.sales||[];d.entradas=d.entradas||[];
-  if(dbVazio(d)&&!dbVazio(db))throw new Error('Este backup está vazio (sem produtos e vendas). Nada foi alterado.');
+  if(dbVazio(d))throw new Error('Este backup está vazio (sem produtos e vendas). Nada foi alterado.');
   if(!confirm('Restaurar o backup de '+fbDataBk(x)+'?\n\nNo backup: '+d.prods.length+' produto(s) e '+d.sales.length+' venda(s).\nAgora: '+db.prods.length+' produto(s) e '+db.sales.length+' venda(s).\n\nOs dados atuais serão substituídos, mas antes guardo uma cópia deles na lista ("antes de restaurar").'))return fbStatus('Restauração cancelada.');
   snapLocal('antes de restaurar backup da nuvem');await fbBackupDia(true,'-antes');
   const fotos=(await fbGet('fotos'))||{},cur=new Map(db.prods.map(p=>[p.id,p.foto]));
@@ -2544,7 +2544,7 @@ function fbRecarrega(){/* aplica os dados da nuvem sem sair da tela em que o usu
   const y=window.scrollY,t=window.aba||'inicio';db=n;ajustaVinculos();show(t,true);rLogo();rFb();scrollTo(0,y);fbStatus('Sincronizado às '+agoraH()+'.')}
  catch(e){location.reload()}}
 async function fbBaixar(m){fbStatus('Baixando da nuvem...');const d=await fbGet('dados');if(!d)throw new Error('A nuvem está vazia.');
- if(dbVazio(d)&&!dbVazio(db))throw new Error('A nuvem está sem produtos e vendas, mas este aparelho tem dados. Nada foi apagado. Use "Exportar tudo" para guardar e depois restaure um backup.');
+ if(dbVazio(d))throw new Error(dbVazio(db)?'A nuvem está sem produtos e vendas. Nada foi baixado.':'A nuvem está sem produtos e vendas, mas este aparelho tem dados. Nada foi apagado. Use "Exportar tudo" para guardar e depois restaure um backup.');
  snapLocal('antes de baixar da nuvem');
  const fotos=(await fbGet('fotos'))||{},logo=d.cfg&&d.cfg.logo?await fbGet('logo'):'';
  d.prods=(d.prods||[]).map(p=>({...p,foto:fotos[p.id]||''}));d.sales=d.sales||[];d.entradas=d.entradas||[];d.cfg=d.cfg||{};d.cfg.donos=d.cfg.donos||[];
