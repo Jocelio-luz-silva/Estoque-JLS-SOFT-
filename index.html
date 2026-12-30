@@ -311,6 +311,21 @@ button.b.sh{width:52px;min-width:52px;height:44px;padding:0;display:inline-flex;
 :is(#cfg,#bk) details:not([open]){padding-bottom:0}
 :is(#cfg,#bk) .pay label:has(input:checked){color:#fff}
 :is(#cfg,#bk) .pay label:has(input:checked) small{color:#fff;opacity:.9}
+#hrDlg{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#hrDlg[hidden]{display:none}
+#hrDlg .hr-box{width:100%;max-width:380px;border-radius:28px;overflow:hidden;background:#272a38;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#hrDlg .hr-top{background:#555;padding:26px 24px;font-size:30px;font-weight:500}
+#hrDlg .hr-body{padding:22px 24px 20px}
+#hrDlg p{margin:0 0 22px;font-size:17px;color:#e6e8f0}
+#hrDlg .hr-f{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin-bottom:26px}
+#hrDlg .hr-f>span{font-size:44px;line-height:60px;font-weight:700}
+#hrDlg .hr-f label{display:flex;flex-direction:column;align-items:center;margin:0}
+#hrDlg .hr-f input{width:92px;height:62px;min-height:0;margin:0;padding:0;text-align:center;font-size:44px;color:#fff;background:#3a3e50;border:0;border-bottom:3px solid #b9c4ff;border-radius:10px 10px 0 0;outline:0}
+#hrDlg .hr-f input:focus{background:#444963}
+#hrDlg .hr-f small{margin-top:8px;font-size:15px;color:#c9cde0}
+#hrDlg .hr-bt{display:flex;justify-content:center;align-items:center;gap:6px}
+#hrDlg .hr-bt button{flex:1;min-height:48px;background:none;border:0;border-radius:24px;color:#b9c4ff;font-size:17px;font-weight:700;cursor:pointer}
+#hrDlg .hr-bt button:active{background:rgba(185,196,255,.16)}
 </style>
 <style>/* histórico de lucros */
 .lc-s{border-collapse:collapse;width:100%;font-size:12px}
@@ -480,7 +495,7 @@ html{-webkit-text-size-adjust:100%}
   <p class="dica">Um só botão guarda tudo: estoque, vendas, fotos, Fiado, proprietários e configurações. Se a nuvem estiver conectada, vai para a nuvem e abre o compartilhar do celular para você mandar o arquivo ao Drive, WhatsApp ou e-mail.</p>
   <button class="b" id="bkAll" type="button" style="width:100%;background:#0f9a64;border-color:#0f9a64;color:#fff;font-weight:700">💾 Fazer backup completo</button>
   <p class="dica" id="impSt" style="margin:10px 0 0"></p>
-  <div class="bkN" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #e1f1f6"><label class="sw"><span>Backup automático diário</span><input type="checkbox" id="bkAuto"><i></i></label><div id="bkHoraBox"><label style="margin:10px 0 0">Horário do backup<input type="time" id="bkHora" style="max-width:160px"></label></div><p class="dica" id="bkHoraT" style="margin:8px 0 0"></p></div>
+  <div class="bkN" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #e1f1f6"><label class="sw"><span>Backup automático diário</span><input type="checkbox" id="bkAuto"><i></i></label><div id="bkHoraBox"><label style="margin:10px 0 0">Horário do backup<input type="hidden" id="bkHora"><button type="button" class="b s" id="bkHoraBtn" style="display:block;margin-top:5px;min-width:150px;justify-content:space-between"></button></label></div><p class="dica" id="bkHoraT" style="margin:8px 0 0"></p></div>
   <button id="fbBkNow" type="button" hidden></button>
   <details id="bkMais"><summary>Mais opções de backup</summary>
    <div class="bkN" hidden><b class="bkT">Na nuvem (últimos 30 dias)</b><p class="dica" style="margin:4px 0 10px">Volte a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkVer" type="button">Ver backups e restaurar</button><button class="b d" id="fbBkLimpa" type="button">Excluir antigos</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
@@ -2656,7 +2671,20 @@ function rBkHoraTxt(){const t=$('#bkHoraT');if(!t)return;let u='';try{u=localSto
 let bkRod=false;
 async function bkAgenda(){if(bkRod||!bkAuto()||!fbOn()||!bkHoraOk()||fbBusy||dbVazio(db))return;const c=FBc();let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
  if(!c||!c.ok||u===dkey(Date.now()))return;bkRod=true;try{await fbEnviar();await fbBackupDia(false)}catch(e){}bkRod=false;rBkHoraTxt()}
-if($('#bkHora')){$('#bkHora').value=bkHora();$('#bkAuto').checked=bkAuto();rBkHoraTxt();$('#bkAuto').onchange=e=>{try{localStorage.setItem('jls_bka',e.target.checked?'1':'0')}catch(x){}rBkHoraTxt();if(e.target.checked)bkAgenda()};$('#bkHora').onchange=e=>{const v=e.target.value;if(!v)return;try{localStorage.setItem('jls_bkh',v)}catch(x){}rBkHoraTxt();bkAgenda()}}
+if($('#bkHora')){$('#bkHora').value=bkHora();
+ (function(){const p2=n=>String(n).padStart(2,'0'),B=$('#bkHoraBtn'),I=$('#bkHora');
+  const d=document.createElement('div');d.id='hrDlg';d.hidden=true;
+  d.innerHTML='<div class="hr-box" role="dialog" aria-label="Definir horário"><div class="hr-top">Definir horário</div><div class="hr-body"><p>Digite o horário</p><div class="hr-f"><label><input id="hrH" inputmode="numeric" maxlength="2" autocomplete="off"><small>hora</small></label><span>:</span><label><input id="hrM" inputmode="numeric" maxlength="2" autocomplete="off"><small>minuto</small></label></div><div class="hr-bt"><button type="button" id="hrL">Limpar</button><button type="button" id="hrC">Cancelar</button><button type="button" id="hrD">Definir</button></div></div></div>';
+  document.body.appendChild(d);const H=$('#hrH'),M=$('#hrM');
+  const txt=()=>{B.textContent='🕒  '+bkHora()};txt();
+  const fecha=()=>{d.hidden=true};
+  B.onclick=()=>{const c=bkHora().split(':');H.value=c[0];M.value=c[1];d.hidden=false;H.focus();H.select()};
+  const so=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,2)};
+  H.oninput=e=>{so(e);if(e.target.value.length==2)M.focus()};M.oninput=so;H.onfocus=M.onfocus=e=>e.target.select();
+  $('#hrL').onclick=()=>{H.value='';M.value='';H.focus()};
+  $('#hrC').onclick=fecha;d.onclick=e=>{if(e.target===d)fecha()};
+  $('#hrD').onclick=()=>{if(H.value===''||M.value===''){alert('Digite a hora e os minutos.');return}const h=+H.value,m=+M.value;if(h>23||m>59){alert('Horário inválido. Use hora de 00 a 23 e minutos de 00 a 59.');return}I.value=p2(h)+':'+p2(m);fecha();I.dispatchEvent(new Event('change'));txt()};
+ })();$('#bkAuto').checked=bkAuto();rBkHoraTxt();$('#bkAuto').onchange=e=>{try{localStorage.setItem('jls_bka',e.target.checked?'1':'0')}catch(x){}rBkHoraTxt();if(e.target.checked)bkAgenda()};$('#bkHora').onchange=e=>{const v=e.target.value;if(!v)return;try{localStorage.setItem('jls_bkh',v)}catch(x){}rBkHoraTxt();bkAgenda()}}
 setInterval(bkAgenda,30000);setTimeout(bkAgenda,8000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkAgenda()});
 addEventListener('online',()=>{if(fbOn())fbSincronizar()});
