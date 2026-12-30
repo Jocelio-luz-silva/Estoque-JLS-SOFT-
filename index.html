@@ -495,7 +495,7 @@ html{-webkit-text-size-adjust:100%}
   <p class="dica">Um só botão guarda tudo: estoque, vendas, fotos, Fiado, proprietários e configurações. Se a nuvem estiver conectada, vai para a nuvem e abre o compartilhar do celular para você mandar o arquivo ao Drive, WhatsApp ou e-mail.</p>
   <button class="b" id="bkAll" type="button" style="width:100%;background:#0f9a64;border-color:#0f9a64;color:#fff;font-weight:700">💾 Fazer backup completo</button>
   <p class="dica" id="impSt" style="margin:10px 0 0"></p>
-  <div class="bkN" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #e1f1f6"><label class="sw"><span>Backup automático diário</span><input type="checkbox" id="bkAuto"><i></i></label><div id="bkHoraBox"><label style="margin:10px 0 0">Horário do backup<input type="hidden" id="bkHora"><button type="button" class="b s" id="bkHoraBtn" style="display:block;margin-top:5px;min-width:150px;justify-content:space-between"></button></label></div><p class="dica" id="bkHoraT" style="margin:8px 0 0"></p></div>
+  <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e1f1f6"><label class="sw"><span>Backup automático diário</span><input type="checkbox" id="bkAuto"><i></i></label><div id="bkHoraBox"><label style="margin:10px 0 0">Horário do backup<input type="hidden" id="bkHora"><button type="button" class="b s" id="bkHoraBtn" style="display:block;margin-top:5px;min-width:150px;justify-content:space-between"></button></label><label class="sw" style="margin-top:16px"><span>Guardar também uma cópia no celular<small style="display:block;font-weight:400;color:#4d7683;font-size:13px;margin-top:2px">Fica na pasta Downloads, no mesmo horário.</small></span><input type="checkbox" id="bkCel"><i></i></label></div><p class="dica" id="bkHoraT" style="margin:12px 0 0"></p></div>
   <button id="fbBkNow" type="button" hidden></button>
   <details id="bkMais"><summary>Mais opções de backup</summary>
    <div class="bkN" hidden><b class="bkT">Na nuvem (últimos 30 dias)</b><p class="dica" style="margin:4px 0 10px">Volte a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkVer" type="button">Ver backups e restaurar</button><button class="b d" id="fbBkLimpa" type="button">Excluir antigos</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
@@ -2665,13 +2665,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fbOn()&&D
 function bkHora(){try{return localStorage.getItem('jls_bkh')||'22:00'}catch(e){return '22:00'}}
 function bkAuto(){try{return localStorage.getItem('jls_bka')!=='0'}catch(e){return true}}
 function bkHoraOk(){const p=bkHora().split(':'),n=new Date();return n.getHours()*60+n.getMinutes()>=(+p[0]||0)*60+(+p[1]||0)}
+function bkCopia(){try{return localStorage.getItem('jls_bkc')==='1'}catch(e){return false}}
 function rBkHoraTxt(){const t=$('#bkHoraT');if(!t)return;let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
- const on=bkAuto();$('#bkHoraBox').hidden=!on;
- t.textContent=(on?'Todos os dias às '+bkHora()+', com o app aberto. Se estiver fechado nessa hora, o backup é feito assim que você abrir o app depois do horário.':'Desligado. O backup só é feito quando você tocar em "Fazer backup agora".')+(u?' Último backup na nuvem: '+fbDataBk(u)+'.':'')}
+ const on=bkAuto();$('#bkHoraBox').hidden=!on;$('#bkCel').closest('label').hidden=!on;
+ const dest=[];if(fbOn())dest.push('na nuvem');if(bkCopia())dest.push('no celular (pasta Downloads)');
+ t.textContent=(on?(dest.length?'Todos os dias às '+bkHora()+', com o app aberto, o backup é guardado '+dest.join(' e ')+'. Se o app estiver fechado nessa hora, é feito assim que você abrir depois do horário.':'Nada será guardado: conecte a nuvem ou ligue a cópia no celular.'):'Desligado. O backup só é feito quando você tocar em "Fazer backup completo".')+(u?' Último backup na nuvem: '+fbDataBk(u)+'.':'')}
 let bkRod=false;
-async function bkAgenda(){if(bkRod||!bkAuto()||!fbOn()||!bkHoraOk()||fbBusy||dbVazio(db))return;const c=FBc();let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
- if(!c||!c.ok||u===dkey(Date.now()))return;bkRod=true;try{await fbEnviar();await fbBackupDia(false)}catch(e){}bkRod=false;rBkHoraTxt()}
-if($('#bkHora')){$('#bkHora').value=bkHora();
+async function bkAgenda(){if(bkRod||!bkAuto()||!bkHoraOk()||fbBusy||dbVazio(db))return;const hj=dkey(Date.now());let un='',uc='';try{un=localStorage.getItem('jls_bkn')||'';uc=localStorage.getItem('jls_bkd')||''}catch(e){}
+ const c=fbOn()?FBc():null,fN=!!(c&&c.ok&&un!==hj),fC=bkCopia()&&uc!==hj;if(!fN&&!fC)return;bkRod=true;
+ try{if(fN){await fbEnviar();await fbBackupDia(false)}
+  if(fC){db.fiado=db.fiado||{clientes:[],movs:[]};db.fiado.config=db.fiado.config||{};db.cfg.ultExport=Date.now();db.fiado.config.ultimoBackup=hj;save();const f=new File([expDados()],'backup-completo-'+hj+'.json',{type:'application/json'});baixa(f,f.name);try{localStorage.setItem('jls_bkd',hj)}catch(e){}rBkAviso()}}catch(e){}
+ bkRod=false;rBkHoraTxt()}
+if($('#bkHora')){$('#bkHora').value=bkHora();$('#bkCel').checked=bkCopia();$('#bkCel').onchange=e=>{try{localStorage.setItem('jls_bkc',e.target.checked?'1':'0')}catch(x){}rBkHoraTxt();if(e.target.checked)bkAgenda()};
  (function(){const p2=n=>String(n).padStart(2,'0'),B=$('#bkHoraBtn'),I=$('#bkHora');
   const d=document.createElement('div');d.id='hrDlg';d.hidden=true;
   d.innerHTML='<div class="hr-box" role="dialog" aria-label="Definir horário"><div class="hr-top">Definir horário</div><div class="hr-body"><p>Digite o horário</p><div class="hr-f"><label><input id="hrH" inputmode="numeric" maxlength="2" autocomplete="off"><small>hora</small></label><span>:</span><label><input id="hrM" inputmode="numeric" maxlength="2" autocomplete="off"><small>minuto</small></label></div><div class="hr-bt"><button type="button" id="hrL">Limpar</button><button type="button" id="hrC">Cancelar</button><button type="button" id="hrD">Definir</button></div></div></div>';
