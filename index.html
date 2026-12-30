@@ -266,7 +266,52 @@ button.b.h-nv{width:100%;margin-top:12px;background:#2fd2ec;color:#06485f;font-w
 .h-dia td{padding:20px 4px 6px;border-bottom:0!important;background:transparent!important}.h-dia b{display:block;font-size:19px;font-weight:600;color:var(--ink)}.h-dia span{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--mut)}
 .h-pr{display:flex;align-items:center;gap:10px}.h-pr>div{min-width:0}.h-th{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);display:block}.h-th img,.h-th .ph,.h-th svg{width:100%;height:100%;object-fit:cover;display:block}
 .hx{margin-top:8px}.hx button{padding:8px 16px;min-height:0}
-button.b.sh{width:52px;min-width:52px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}button.b.sh svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>
+button.b.sh{width:52px;min-width:52px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}button.b.sh svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ===== Configurações: visual profissional (só afeta esta tela) ===== */
+:is(#cfg,#bk){padding-bottom:12px}
+:is(#cfg,#bk) .cfg-sec{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#045a73;margin:26px 4px 10px;display:flex;align-items:center;gap:10px}
+:is(#cfg,#bk) .cfg-sec:first-child{margin-top:6px}
+:is(#cfg,#bk) .cfg-sec::after{content:"";flex:1;height:1px;background:rgba(4,90,115,.28)}
+:is(#cfg,#bk) .card{border:0;border-radius:20px;padding:20px 18px;margin-bottom:14px;box-shadow:0 2px 4px rgba(4,90,115,.10),0 10px 24px rgba(4,90,115,.12)}
+:is(#cfg,#bk) .card>h2{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;color:#0a4a5e;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid #e1f1f6}
+:is(#cfg,#bk) .card>h2 .ci{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,#e3f8fd,#c9eef8);border-radius:12px}
+:is(#cfg,#bk) .dica{font-size:14px;line-height:1.5;color:#4d7683;margin:0 0 14px}
+:is(#cfg,#bk) label{font-size:13px;font-weight:600;color:#3b6573;margin-bottom:12px}
+:is(#cfg,#bk) input,:is(#cfg,#bk) select,:is(#cfg,#bk) textarea{min-height:46px;margin-top:5px;padding:10px 12px;border:1.5px solid #cfe6ee;border-radius:12px;background:#f6fbfd;font-size:16px;color:#0a4a5e}
+:is(#cfg,#bk) input:focus,:is(#cfg,#bk) select:focus,:is(#cfg,#bk) textarea:focus{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(0,123,153,.16)}
+:is(#cfg,#bk) .b{min-height:46px;border-radius:12px;font-weight:700;font-size:15px;box-shadow:none}
+:is(#cfg,#bk) button.b:not(.s):not(.d):not(.w):not(.bord){background:var(--blue);color:#fff}
+:is(#cfg,#bk) button.b.s,:is(#cfg,#bk) .b.s.bord{background:#e8f7fb;color:#0a4a5e;border:1.5px solid #bfe3ee}
+:is(#cfg,#bk) button.b.d{background:#fff;color:var(--bad);border:1.5px solid #f0b3b7}
+:is(#cfg,#bk) .row{gap:10px}
+:is(#cfg,#bk) .bar{height:12px;background:#e3f2f7;margin:12px 0 8px}
+:is(#cfg,#bk) #fbWho{background:#e8f7ef;color:#0b6b3a;border-radius:12px;padding:11px 14px;font-size:14px}
+:is(#cfg,#bk) #fbWho::before{content:"● ";color:#0b8f4d}
+:is(#cfg,#bk) #fbBk,:is(#cfg,#bk) #fbEsp{background:#f3fafc;border:1px solid #dcedf3;border-radius:16px;padding:14px}
+:is(#cfg,#bk) #fbBk>b,:is(#cfg,#bk) #fbEsp>b{display:block;font-size:15px;color:#0a4a5e}
+:is(#cfg,#bk) #usoT,:is(#cfg,#bk) #fbEspT{font-size:15px;color:#0a4a5e}
+:is(#cfg,#bk) .pay label{border-radius:12px}
+:is(#cfg,#bk) #fbBk .row{margin-top:14px}#cfg #fbBk .dica{margin-bottom:0!important}#cfg #fbBk>div:not(.row):not(#fbBkL){margin-top:18px!important}
+:is(#cfg,#bk) .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:15px;font-weight:700;color:#0a4a5e;cursor:pointer}
+:is(#cfg,#bk) .sw input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
+:is(#cfg,#bk) .sw i{flex:none;width:54px;height:32px;border-radius:99px;background:#c3d3d9;position:relative;transition:background .2s}
+:is(#cfg,#bk) .sw i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+:is(#cfg,#bk) .sw input:checked+i{background:#2f7cff}
+:is(#cfg,#bk) .sw input:checked+i::after{left:25px}
+:is(#cfg,#bk) .sw input:focus-visible+i{box-shadow:0 0 0 3px rgba(47,124,255,.3)}
+:is(#cfg,#bk) #bkHoraBox input{display:block}
+:is(#cfg,#bk) details{margin-top:16px;border:1.5px solid #cfe6ee;border-radius:14px;background:#f6fbfd;padding:0 14px 14px}
+:is(#cfg,#bk) summary{list-style:none;cursor:pointer;font-weight:700;font-size:15px;color:#0a4a5e;padding:14px 0;display:flex;justify-content:space-between;align-items:center}
+:is(#cfg,#bk) summary::-webkit-details-marker{display:none}
+:is(#cfg,#bk) summary::after{content:"›";font-size:24px;line-height:1;transform:rotate(90deg);transition:transform .2s}
+:is(#cfg,#bk) details[open]>summary::after{transform:rotate(-90deg)}
+:is(#cfg,#bk) details[open]>summary{border-bottom:1px solid #dcedf3;margin-bottom:14px}
+:is(#cfg,#bk) .bkT{display:block;margin:18px 0 0;font-size:14px;color:#0a4a5e}
+:is(#cfg,#bk) details>.bkN+.bkT{margin-top:18px}
+:is(#cfg,#bk) details:not([open]){padding-bottom:0}
+:is(#cfg,#bk) .pay label:has(input:checked){color:#fff}
+:is(#cfg,#bk) .pay label:has(input:checked) small{color:#fff;opacity:.9}
+</style>
 <style>/* histórico de lucros */
 .lc-s{border-collapse:collapse;width:100%;font-size:12px}
 .lc-s th,.lc-s td{border:1px solid var(--line);text-align:center;padding:0;white-space:nowrap}
@@ -313,7 +358,7 @@ html{-webkit-text-size-adjust:100%}
 <div id="ov"></div>
 <aside id="side">
  <div class="sd-head"><div class="sd-logo" id="sdLogo" hidden><img id="logoImg" alt="Logo da loja"></div><div class="sd-id"><div><h1 id="lojaNome">JLS SOFT</h1><p id="slogan"></p></div><button class="pill" id="goCfg">EDITAR</button></div></div>
- <div id="nav"><button data-t="inicio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Início</span></button><button data-t="venda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg><span>Vender</span></button><button data-t="rel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vendas de hoje</span></button><button data-t="estoque"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Estoque</span></button><button data-t="prod"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Cadastrar produtos</span></button><button data-t="hist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></button><button data-t="fiado"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Fiado</span></button><button data-t="cat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Catálogo</span></button><button data-t="cfg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Configurações</span></button><button data-t="lixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Lixeira</span></button></div>
+ <div id="nav"><button data-t="inicio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Início</span></button><button data-t="venda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg><span>Vender</span></button><button data-t="rel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vendas de hoje</span></button><button data-t="estoque"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Estoque</span></button><button data-t="prod"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Cadastrar produtos</span></button><button data-t="hist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></button><button data-t="fiado"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Fiado</span></button><button data-t="cat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Catálogo</span></button><button data-t="bk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Backup</span></button><button data-t="cfg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Configurações</span></button><button data-t="lixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Lixeira</span></button></div>
  <div class="sd-send"><button class="b" id="btnRel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Enviar relatório do dia</button></div>
  <button class="sd-ban" id="bkBan"><span><b>Faça o backup</b><small>Exporte seus dados e fotos</small></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
 </aside>
@@ -417,25 +462,36 @@ html{-webkit-text-size-adjust:100%}
   <button class="b" id="padBtn" type="button">Padronizar e melhorar fotos</button><p class="dica" id="padSt" style="margin:10px 0 0"></p></div>
  <div class="card" id="instCard"><h2>Instalar como aplicativo</h2><p class="dica">Coloque o sistema na tela inicial do celular, com ícone próprio, e abra como um aplicativo, até sem internet.</p>
   <button class="b" id="instBtn" type="button" hidden>Instalar aplicativo</button><p class="dica" id="instSt" style="margin:8px 0 0"></p></div>
- <div class="card" id="usoCard"><h2>Espaço do aparelho</h2><div class="bar"><i id="usoB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="usoT"></p><p class="dica" id="usoD" style="margin:6px 0 0"></p></div>
  <div class="card" id="fbCard"><h2>Banco de dados na nuvem (Firebase)</h2><p class="dica">Guarda seus dados na nuvem e mantém seus aparelhos iguais. Para sincronizar é preciso ter internet.</p>
   <div id="fbCfg"><label style="display:none">Chave da API (apiKey)<input id="fbKey" autocomplete="off"></label><label style="display:none">Endereço do banco (databaseURL)<input id="fbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off"></label>
    <div class="fg"><label>E-mail de acesso<input id="fbMail" type="email" autocomplete="username"></label><label>Senha<input id="fbPass" type="password" autocomplete="current-password"></label></div>
    <div class="row"><button class="b" id="fbIn" type="button">Entrar</button><button class="b s bord" id="fbUp" type="button">Criar conta</button></div></div>
-  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div><div id="fbBk" style="margin-top:14px"><b>Backups diários na nuvem</b><p class="dica" style="margin:4px 0 8px">Uma cópia por dia, dos últimos 30 dias, com estoque, vendas e Fiado. As fotos ficam guardadas na nuvem e voltam em qualquer restauração. Serve para voltar a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkNow" type="button">Fazer backup agora</button><button class="b" id="fbBkVer" type="button">Ver backups</button><button class="b d" id="fbBkLimpa" type="button">Excluir antigos</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
+  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div>
   <div id="fbEsp" style="margin-top:14px"><b>Espaço do banco de dados</b><div class="bar"><i id="fbEspB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="fbEspT"></p><p class="dica" style="margin:6px 0 0">Espaço oferecido pelo plano gratuito do Firebase: 1 GB (o Google não informa ao aplicativo o limite exato da sua conta). O uso é aproximado e conta os dados desta loja (produtos, vendas, fotos e logo).</p></div></div>
   <p class="dica" id="fbSt" style="margin:10px 0 0"></p>
 </div>
- <div class="card"><h2>Exportar e importar tudo</h2><p class="dica">Salva em um único arquivo todos os dados do sistema: produtos, <b>fotos</b>, vendas, entradas de estoque, loja, logo e proprietários. Envie o arquivo para o outro celular (WhatsApp, e-mail, Drive) e importe lá, no mesmo aplicativo.</p>
-  <button class="b" id="bkAll" type="button" style="width:100%;margin:14px 0 4px;background:#0f9a64;border-color:#0f9a64;color:#fff;font-weight:700">💾 Backup completo e enviar</button><button class="b" id="bkBaixa" type="button" style="width:100%;margin:0 0 6px">Só baixar neste aparelho</button><p class="dica" style="margin:0 0 4px">Um só arquivo com <b>estoque, vendas, fotos, Fiado (clientes, compras e pagamentos), proprietários e configurações</b>. Ao tocar em <b>Backup completo e enviar</b>, abre o compartilhar do celular: escolha <b>Drive, WhatsApp ou e-mail</b> para o arquivo sair do aparelho. Se a nuvem estiver conectada, o backup completo (com fotos) também vai para a nuvem.</p>
-  <div style="margin:14px 0 10px"><span style="font-size:13px;color:var(--mut)">Ao importar, o que fazer com os dados deste aparelho?</span>
-   <div class="pay" style="margin-top:6px"><label><input type="radio" name="impModo" value="mesclar" checked>Mesclar<small style="display:block;opacity:.8">junta com o que já existe</small></label><label><input type="radio" name="impModo" value="substituir">Substituir<small style="display:block;opacity:.8">apaga e usa só o arquivo</small></label></div></div>
-  <div class="row"><button class="b" id="expBtn" type="button">Exportar tudo</button><label class="b" style="margin:0;cursor:pointer;display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:10px 16px;font-weight:600;font-size:inherit">Importar tudo<input type="file" id="impFile" accept=".json,.estq,application/json,text/plain,.pdf,application/pdf" hidden></label></div>
-  <div style="margin:16px 0 0"><button class="b" id="snVer" type="button" style="width:100%">Cópias automáticas deste aparelho</button><div id="snL" hidden></div></div>
-  <p class="dica" id="impSt" style="margin:10px 0 0"></p></div>
+ <div class="card" id="usoCard"><h2>Espaço do aparelho</h2><div class="bar"><i id="usoB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="usoT"></p><p class="dica" id="usoD" style="margin:6px 0 0"></p></div>
  <div class="card"><h2>Proprietários</h2><label>Instagram da empresa (aparece no rodapé do comprovante)<input id="insta" placeholder="@suaempresa" autocapitalize="none" autocorrect="off"></label><p class="dica">Eles recebem o resumo das vendas no WhatsApp.</p>
   <div class="fg"><label>Nome<input id="dNome"></label><label>WhatsApp com DDD<input id="dTel" inputmode="tel" placeholder="(11) 99999-9999"></label></div>
   <button class="b" id="addDono">Adicionar proprietário</button><div id="donos" style="margin-top:12px"></div></div>
+</section>
+<section id="bk">
+ <div class="card" id="bkCard"><h2>Backup</h2>
+  <p class="dica">Um só botão guarda tudo: estoque, vendas, fotos, Fiado, proprietários e configurações. Se a nuvem estiver conectada, vai para a nuvem e abre o compartilhar do celular para você mandar o arquivo ao Drive, WhatsApp ou e-mail.</p>
+  <button class="b" id="bkAll" type="button" style="width:100%;background:#0f9a64;border-color:#0f9a64;color:#fff;font-weight:700">💾 Fazer backup completo</button>
+  <p class="dica" id="impSt" style="margin:10px 0 0"></p>
+  <div class="bkN" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #e1f1f6"><label class="sw"><span>Backup automático diário</span><input type="checkbox" id="bkAuto"><i></i></label><div id="bkHoraBox"><label style="margin:10px 0 0">Horário do backup<input type="time" id="bkHora" style="max-width:160px"></label></div><p class="dica" id="bkHoraT" style="margin:8px 0 0"></p></div>
+  <button id="fbBkNow" type="button" hidden></button>
+  <details id="bkMais"><summary>Mais opções de backup</summary>
+   <div class="bkN" hidden><b class="bkT">Na nuvem (últimos 30 dias)</b><p class="dica" style="margin:4px 0 10px">Volte a um dia anterior se algo for apagado por engano.</p><div class="row"><button class="b" id="fbBkVer" type="button">Ver backups e restaurar</button><button class="b d" id="fbBkLimpa" type="button">Excluir antigos</button></div><div id="fbBkL" style="margin-top:8px"></div></div>
+   <b class="bkT">Neste aparelho</b><p class="dica" style="margin:4px 0 10px">Arquivo com tudo, para guardar ou levar a outro celular.</p>
+   <div class="row"><button class="b" id="bkBaixa" type="button">Só baixar o arquivo</button><button class="b" id="expBtn" type="button">Exportar tudo</button></div>
+   <div style="margin:10px 0 0"><button class="b" id="snVer" type="button" style="width:100%">Cópias automáticas deste aparelho</button><div id="snL" hidden></div></div>
+   <b class="bkT">Importar</b>
+   <div style="margin:6px 0 10px"><span style="font-size:13px;color:var(--mut)">Ao importar, o que fazer com os dados deste aparelho?</span>
+    <div class="pay" style="margin-top:6px"><label><input type="radio" name="impModo" value="mesclar" checked>Mesclar<small style="display:block;opacity:.8">junta com o que já existe</small></label><label><input type="radio" name="impModo" value="substituir">Substituir<small style="display:block;opacity:.8">apaga e usa só o arquivo</small></label></div></div>
+   <label class="b" style="margin:0;cursor:pointer;display:flex;justify-content:center;background:var(--blue);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:inherit">Importar tudo<input type="file" id="impFile" accept=".json,.estq,application/json,text/plain,.pdf,application/pdf" hidden></label>
+  </details></div>
 </section>
 </main>
 
@@ -529,7 +585,7 @@ document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.
 
 
 /* navegação */
-function show(t){$$('section').forEach(s=>s.classList.toggle('on',s.id==t));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#topTit').textContent=($('#nav button.on')||{textContent:window.pgTit||''}).textContent.trim();document.body.classList.remove('menu');if(window.aba!==t)scrollTo(0,0);window.aba=t;({inicio:rInicio,estoque:rEst,venda:rVenda,cat:rCat,prod:rProd,rel:rRel,hist:rHis,fiado:rFiado,pgdia:rPgDia,cfg:rCfg,lixo:rLixo}[t])()}
+function show(t){$$('section').forEach(s=>s.classList.toggle('on',s.id==t));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#topTit').textContent=($('#nav button.on')||{textContent:window.pgTit||''}).textContent.trim();document.body.classList.remove('menu');if(window.aba!==t)scrollTo(0,0);window.aba=t;({inicio:rInicio,estoque:rEst,venda:rVenda,cat:rCat,prod:rProd,rel:rRel,hist:rHis,fiado:rFiado,pgdia:rPgDia,cfg:rCfg,lixo:rLixo,bk:rBkTela}[t])()}
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 
 /* estoque */
@@ -621,13 +677,14 @@ function lcFiltra(){const V=$('#lcView'),i=$('#lcBq');if(!i)return;const q=nz(i.
 document.addEventListener('input',e=>{const id=e.target&&e.target.id;if(id=='lcBq')lcFiltra();else if(id=='buscaPg'){window.qPg=e.target.value;bq('buscaPg','#pgdiaBox','.pgd-r')}else if(id=='buscaLixo')bq('buscaLixo','#lixoLista','.lx',':scope>div')});
 function rProd(){$('#tbProd').innerHTML=db.prods.filter(p=>qProd('#buscaProd',p)).map(p=>`<div class="pk"><div class="pk-img" onclick="zoom('${p.id}')">${img(p)}</div><div class="pk-s"><b class="pk-ref">${esc(p.ref)}</b><span class="pk-m">${esc(p.marca)}${p.desc?' · '+esc(p.desc):''}</span><b class="pk-pr">${R(p.venda)}</b></div><div class="pk-b"><div class="pk-l"><span>Compra</span><b>${R(p.compra)}</b></div><div class="pk-l"><span>Em estoque</span><b>${p.qtd}</b></div><div class="ac"><button class="b w sm rp" onclick="repor('${p.id}')">+ Repor estoque</button><button class="b s sm" onclick="edit('${p.id}')">Editar</button><button class="b d sm" onclick="del('${p.id}')">Excluir</button></div></div></div>`).join('')||'<div class="vazio" style="grid-column:1/-1">'+(db.prods.length?'Nenhum produto encontrado.':'Nenhum produto cadastrado ainda.')+'</div>'}
 async function rUso(){const T=$('#usoT'),B=$('#usoB'),D=$('#usoD');if(!T)return;
- try{const u=new Blob([JSON.stringify(db)]).size;let q=0;
-  if(idbDb&&navigator.storage&&navigator.storage.estimate){try{q=(await navigator.storage.estimate()).quota||0}catch(e){}}
-  if(!idbDb)q=5*1024*1024;
-  if(!q){T.textContent='Usado por este sistema: '+fbTam(u);B.style.width='0%';D.textContent='Dados, vendas e fotos guardados neste aparelho.';D.style.color='';return}
-  const pc=u/q*100,alto=pc>=80;B.style.width=Math.max(u>0?1:0,Math.min(100,pc))+'%';
-  T.textContent='Usado: '+fbTam(u)+' de '+fbTam(q)+' ('+(pc<10?pc.toFixed(2):pc.toFixed(0)).replace('.',',')+'%)';
-  D.textContent=(alto?'Quase cheio. Baixe o backup e evite fotos de produtos parados. ':'')+'Espaço que o navegador deste aparelho oferece a este sistema para dados, vendas e fotos.';D.style.color=alto?'#b45f00':''}
+ try{const u=new Blob([JSON.stringify(db)]).size;let q=0,us=0;
+  if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();q=e.quota||0;us=e.usage||0}catch(e){}}
+  if(!idbDb&&!q)q=5*1024*1024;
+  if(!us||us<u)us=u;
+  if(!q){T.textContent='Usado por este sistema: '+fbTam(us);B.style.width='0%';D.textContent='O aparelho não informou o espaço disponível.';D.style.color='';return}
+  const pc=us/q*100,alto=pc>=80,livre=Math.max(0,q-us);B.style.width=Math.max(us>0?1:0,Math.min(100,pc))+'%';
+  T.textContent='Usado: '+fbTam(us)+' · Livre: '+fbTam(livre)+' de '+fbTam(q)+' ('+(pc<10?pc.toFixed(2):pc.toFixed(0)).replace('.',',')+'% usado)';
+  D.textContent=(alto?'Quase cheio. Baixe o backup e evite fotos de produtos parados. ':'')+'Valores medidos pelo próprio celular: é o espaço que o aparelho em uso libera para este sistema guardar dados, vendas e fotos.';D.style.color=alto?'#b45f00':''}
  catch(x){T.textContent='';D.textContent=''}}
 let repId=null;
 function repor(id){const p=db.prods.find(x=>x.id==id);if(!p)return;repId=id;$('#repInfo').innerHTML='<b>'+esc(p.ref)+'</b> · '+esc(p.marca)+'<br>Em estoque agora: <b>'+p.qtd+'</b> · Compra atual: <b>'+R(p.compra)+'</b>';$('#repQ').value=$('#repC').value='';$('#rep').classList.add('on');setTimeout(()=>$('#repQ').focus(),60)}
@@ -2454,7 +2511,7 @@ $('#voltar').onclick=()=>{if(history.state&&history.state.n){history.back()}else
 addEventListener('popstate',()=>{const r=voltarAcao();if(r=='modal'||r=='sub'){try{history.pushState({n:1},'')}catch(e){}}});
 $('#ov').onclick=()=>document.body.classList.remove('menu');
 $('#goCfg').onclick=()=>show('cfg');
-$('#bkBan').onclick=()=>{document.body.classList.remove('menu');show('cfg');setTimeout(()=>{const b=$('#expBtn');b.scrollIntoView({block:'center'})},50)};
+$('#bkBan').onclick=()=>{document.body.classList.remove('menu');show('bk')};
 $('#btnRel').onclick=()=>{document.body.classList.remove('menu');const d=dkey(Date.now());aviso(diaTxt(d,db.sales.filter(x=>dkey(x.ts)==d)).txt,db.cfg.donos,[])};
 /* ===== instalar como aplicativo ===== */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -2512,7 +2569,7 @@ async function fbEnviar(){await idbHyd;const c=FBc();if(!c||!c.refresh||fbBusy)r
 const fbDataBk=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4)+(x.length>10?' (antes de restaurar)':'');
 const fbBkChaves=async()=>Object.keys(await fbJson((await fbU('backups')).replace('.json?','.json?shallow=true&'))||{}).sort();
 async function fbBackupDia(forcar,suf){const c=FBc();if(!c||!c.refresh||!c.ok||dbVazio(db))return false;const dia=dkey(Date.now());let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
- if(!forcar&&u===dia)return false;
+ if(!forcar&&(u===dia||!bkAuto()||!bkHoraOk()||dbVazio(db)))return false;
  const d=JSON.parse(JSON.stringify(db));d.prods.forEach(p=>{p.foto=p.foto?'1':''});if(d.cfg.logo)d.cfg.logo='1';
  await fbPut('backups/'+dia+(suf||''),d);try{localStorage.setItem('jls_bkn',dia)}catch(e){}if(!suf)rBkAviso();
  const k=await fbBkChaves();for(const x of k.slice(0,Math.max(0,k.length-30)))await fbJson(await fbU('backups/'+x),{method:'DELETE'});
@@ -2589,6 +2646,19 @@ $('#fbIn').onclick=()=>fbEntrar('in');$('#fbUp').onclick=()=>fbEntrar('up');
 $('#fbNow').onclick=()=>fbSincronizar();
 $('#fbOut').onclick=()=>{const c=FBc();FB.set({key:c.key,url:c.url,email:c.email});fbTok=null;rFb();fbStatus('Desconectado. Os dados continuam neste aparelho.')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fbOn()&&Date.now()-fbUlt>15000)fbSincronizar()});
+/* backup automático todos os dias no horário escolhido */
+function bkHora(){try{return localStorage.getItem('jls_bkh')||'22:00'}catch(e){return '22:00'}}
+function bkAuto(){try{return localStorage.getItem('jls_bka')!=='0'}catch(e){return true}}
+function bkHoraOk(){const p=bkHora().split(':'),n=new Date();return n.getHours()*60+n.getMinutes()>=(+p[0]||0)*60+(+p[1]||0)}
+function rBkHoraTxt(){const t=$('#bkHoraT');if(!t)return;let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
+ const on=bkAuto();$('#bkHoraBox').hidden=!on;
+ t.textContent=(on?'Todos os dias às '+bkHora()+', com o app aberto. Se estiver fechado nessa hora, o backup é feito assim que você abrir o app depois do horário.':'Desligado. O backup só é feito quando você tocar em "Fazer backup agora".')+(u?' Último backup na nuvem: '+fbDataBk(u)+'.':'')}
+let bkRod=false;
+async function bkAgenda(){if(bkRod||!bkAuto()||!fbOn()||!bkHoraOk()||fbBusy||dbVazio(db))return;const c=FBc();let u='';try{u=localStorage.getItem('jls_bkn')||''}catch(e){}
+ if(!c||!c.ok||u===dkey(Date.now()))return;bkRod=true;try{await fbEnviar();await fbBackupDia(false)}catch(e){}bkRod=false;rBkHoraTxt()}
+if($('#bkHora')){$('#bkHora').value=bkHora();$('#bkAuto').checked=bkAuto();rBkHoraTxt();$('#bkAuto').onchange=e=>{try{localStorage.setItem('jls_bka',e.target.checked?'1':'0')}catch(x){}rBkHoraTxt();if(e.target.checked)bkAgenda()};$('#bkHora').onchange=e=>{const v=e.target.value;if(!v)return;try{localStorage.setItem('jls_bkh',v)}catch(x){}rBkHoraTxt();bkAgenda()}}
+setInterval(bkAgenda,30000);setTimeout(bkAgenda,8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkAgenda()});
 addEventListener('online',()=>{if(fbOn())fbSincronizar()});
 function connAbrir(){let pulou=false;try{pulou=sessionStorage.getItem('estq_conn_skip')=='1'}catch(e){}
  const c=FBc();if(pulou||c.refresh||!c.key||!c.url)return;
@@ -2605,4 +2675,15 @@ $('#connForm').onsubmit=async ev=>{ev.preventDefault();const em=$('#connMail').v
 if(FBc().refresh)fbSincronizar();else setTimeout(connAbrir,500);
 $('#lojaNome').textContent=db.cfg.loja||'JLS SOFT';rSlogan();rLogo();ajustaVinculos();
 show('inicio');fotoInit();
+
+/* Configurações: ícones e títulos de seção */
+(function(){const ic={'Loja':'🏪','Fotos dos produtos e da loja':'🖼️','Instalar como aplicativo':'📲','Espaço do aparelho':'📱','Banco de dados na nuvem (Firebase)':'☁️','Backup':'🛡️','Proprietários':'👥'};
+ $$('#cfg > .card > h2,#bk > .card > h2').forEach(h=>{const t=h.textContent.trim();if(ic[t]&&!h.querySelector('.ci'))h.innerHTML='<span class="ci">'+ic[t]+'</span><span>'+h.innerHTML+'</span>'});
+ const sec={'Loja':'Minha loja','Instalar como aplicativo':'Aplicativo','Banco de dados na nuvem (Firebase)':'Dados e backup','Proprietários':'Equipe'};
+ $$('#cfg > .card').forEach(c=>{const h=c.querySelector(':scope > h2');if(!h)return;const k=h.textContent.trim();if(sec[k]&&!c.previousElementSibling?.classList.contains('cfg-sec')){const d=document.createElement('div');d.className='cfg-sec';d.textContent=sec[k];c.before(d)}})})();
+
+/* Backup unificado: partes da nuvem só aparecem com a nuvem conectada */
+function rBkTela(){rFb();bkVis();rBkHoraTxt();rBkAviso()}
+function bkVis(){const on=fbOn();$$('.bkN').forEach(e=>e.hidden=!on)}
+(function(){const o=rFb;rFb=function(){const r=o.apply(this,arguments);bkVis();return r}})();bkVis();
 </script></body></html>
