@@ -1452,6 +1452,7 @@ const Core = (function (root) {
     const c = id ? cli(id) : { nome: '', telefone: '', limite: 0, obs: '' };
     abrir(id ? 'Editar cliente' : 'Novo cliente', `
       <form id="f" class="form">
+        ${id ? '' : '<button type="button" class="btn ghost" id="fcCont">📇 Escolher dos contatos do celular</button>'}
         <label>Nome<input name="nome" required value="${esc(c.nome)}" autocomplete="off"></label>
         <label>WhatsApp (com DDD)<input name="tel" inputmode="tel" value="${esc(c.telefone)}" placeholder="(00) 00000-0000"></label>
         <details ${c.limite || c.obs ? 'open' : ''}><summary>Mais opções (limite e observações)</summary><div class="form" style="margin-top:8px">
@@ -1469,6 +1470,11 @@ const Core = (function (root) {
       if (id) Object.assign(c, dados);
       else { id = uid(); FD().clientes.push({ id, criado: hoje(), ...dados }); }
       salvar(); toast('Cliente salvo'); voltar(id);
+    };
+    if (!id) $('#fcCont').onclick = async () => {
+      const r = await contatos();
+      if (r.n) { render(); fechar(); toast(r.n + (r.n > 1 ? ' clientes adicionados' : ' cliente adicionado') + (r.rep ? ' (' + r.rep + ' já existia' + (r.rep > 1 ? 'm' : '') + ')' : '')); }
+      else if (r.rep) toast(r.rep > 1 ? 'Esses clientes já estão cadastrados' : 'Esse cliente já está cadastrado');
     };
     setTimeout(() => $('#f [name=nome]').focus(), 50);
   }
@@ -2175,6 +2181,24 @@ const Core = (function (root) {
   }
   function pagos() { const o = {}; FD().clientes.forEach(c => Object.assign(o, aloca(FD().movs, c.id).o)); return o; }
   function removeCompra(fid) { FD().movs = FD().movs.filter(m => m.id !== fid && m.compraId !== fid); }
+  /* importa clientes da agenda de contatos do celular (Chrome no Android) */
+  async function contatos() {
+    if (!(navigator.contacts && window.ContactsManager)) { alert('Este navegador não deixa o app abrir os contatos. No Android, abra o sistema pelo Chrome. No iPhone isso não é possível.'); return { n: 0, rep: 0, ids: [] }; }
+    let sel;
+    try { sel = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+    catch (e) { alert('Não foi possível abrir os contatos. Confira se o app tem permissão e tente de novo.'); return { n: 0, rep: 0, ids: [] }; }
+    const r = { n: 0, rep: 0, ids: [] };
+    (sel || []).forEach(c => {
+      const nome = String((c.name || [])[0] || '').trim(); if (!nome) return;
+      let t = String((c.tel || [])[0] || '').replace(/\D/g, '').replace(/^0+/, ''); if (t.length > 11 && t.startsWith('55')) t = t.slice(2);
+      const ja = FD().clientes.find(x => (t && x.telefone === t) || nz(x.nome) === nz(nome));
+      if (ja) { r.rep++; return; }
+      const novo = { id: uid(), criado: hoje(), nome, telefone: t, limite: 0, obs: '' };
+      FD().clientes.push(novo); r.n++; r.ids.push(novo.id);
+    });
+    if (r.n) salvar();
+    return r;
+  }
   function addCli(nome, tel) {
     const c = { id: uid(), criado: hoje(), nome: nome.trim(), telefone: String(tel || '').replace(/\D/g, ''), limite: 0, obs: '' };
     FD().clientes.push(c); salvar(); return c;
@@ -2194,7 +2218,7 @@ const Core = (function (root) {
   const movsDe = fid => FD().movs.filter(m => m.id === fid || m.compraId === fid);
   const volta = ms => { const ok = ms.filter(m => cli(m.clienteId) && !FD().movs.some(x => x.id === m.id)); FD().movs.push(...ok); salvar(); return ok.length === ms.length; };
   const voltaCli = (c, ms) => { if (!cli(c.id)) FD().clientes.push(c); FD().movs.push(...ms.filter(m => !FD().movs.some(x => x.id === m.id))); salvar(); };
-  return { back: backFiado, fixaPagamentos, movsDe, volta, voltaCli, manuais, render, cli, fmtTel, confereLimite, lancaCompra, removeCompra, addCli, situ, pagos, brl, hoje,
+  return { back: backFiado, fixaPagamentos, movsDe, volta, voltaCli, manuais, render, cli, fmtTel, confereLimite, lancaCompra, removeCompra, addCli, contatos, situ, pagos, brl, hoje,
     receber: cid => formPagamento(cid), clientes: () => FD().clientes, saldo: id => conta(id).saldo, prazo,
     temFiado: () => FD().clientes.length > 0 || FD().movs.length > 0 };
 
