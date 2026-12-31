@@ -1452,13 +1452,14 @@ const Core = (function (root) {
     const c = id ? cli(id) : { nome: '', telefone: '', limite: 0, obs: '' };
     abrir(id ? 'Editar cliente' : 'Novo cliente', `
       <form id="f" class="form">
-        ${id ? '' : '<button type="button" class="btn ghost" id="fcCont">📇 Escolher dos contatos do celular</button>'}
+        ${id ? '' : '<button type="button" class="btn primary block" id="fcCont">📇 Adicionar da agenda</button><button type="button" class="btn primary block" id="fcMan">✍️ Adicionar manual</button>'}
+        <div class="form" id="fcCampos" ${id ? '' : 'hidden'}>
         <label>Nome<input name="nome" required value="${esc(c.nome)}" autocomplete="off"></label>
         <label>WhatsApp (com DDD)<input name="tel" inputmode="tel" value="${esc(c.telefone)}" placeholder="(00) 00000-0000"></label>
         <details ${c.limite || c.obs ? 'open' : ''}><summary>Mais opções (limite e observações)</summary><div class="form" style="margin-top:8px">
           <label>Limite de fiado em R$ (vazio = sem limite)<input name="limite" inputmode="numeric" data-money value="${inputMoney(c.limite)}"></label>
           <label>Observações<textarea name="obs" rows="2">${esc(c.obs)}</textarea></label></div></details>
-        <button class="btn primary block">Salvar</button>
+        <button class="btn primary block">Salvar</button></div>
         <button type="button" class="btn ghost" data-act="voltar" data-id="${id || ''}">Cancelar</button>
       </form>`);
     $('#f').onsubmit = e => {
@@ -1471,6 +1472,7 @@ const Core = (function (root) {
       else { id = uid(); FD().clientes.push({ id, criado: hoje(), ...dados }); }
       salvar(); toast('Cliente salvo'); voltar(id);
     };
+    if (!id) $('#fcMan').onclick = () => { $('#fcCampos').hidden = false; $('#fcMan').hidden = true; $('#fcCont').hidden = true; $('#f [name=nome]').focus(); };
     if (!id) $('#fcCont').onclick = async () => {
       const r = await contatos();
       if (r.n) { render(); fechar(); toast(r.n + (r.n > 1 ? ' clientes adicionados' : ' cliente adicionado') + (r.rep ? ' (' + r.rep + ' já existia' + (r.rep > 1 ? 'm' : '') + ')' : '')); }
