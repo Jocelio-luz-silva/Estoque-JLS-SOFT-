@@ -236,7 +236,7 @@ body.menu #side{transform:none}
 .vsel svg{width:18px;height:18px;flex:0 0 auto}
 .pgrid.vlista{grid-template-columns:1fr;gap:10px}
 .pk.pkl{flex-direction:row;align-items:stretch;background:#fff}
-.pkl .pk-img{flex:0 0 112px;width:112px;min-height:112px;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+.pkl .pk-img{flex:0 0 150px;width:150px;min-height:150px;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
 .pkl .pk-img img,.pkl .pk-img .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pkl-i{flex:1;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .pkl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -259,8 +259,8 @@ body.menu #side{transform:none}
 @media(max-width:600px){#tbEst.pgrid:not(.vlista),#tbProd.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #tbEst .pk-img,#tbProd .pk-img{aspect-ratio:1/1.1}
 #tbEst .pk-img img,#tbEst .pk-img .ph,#tbProd .pk-img img,#tbProd .pk-img .ph{object-fit:cover}
-#tbEst .pkl .pk-img,#tbProd .pkl .pk-img{flex:0 0 150px;width:150px;min-height:170px;aspect-ratio:auto}
-@media(max-width:420px){#tbEst .pkl .pk-img,#tbProd .pkl .pk-img{flex-basis:132px;width:132px;min-height:150px}}
+#tbEst .pkl .pk-img,#tbProd .pkl .pk-img{flex:0 0 176px;width:176px;min-height:200px;aspect-ratio:auto}
+@media(max-width:420px){#tbEst .pkl .pk-img,#tbProd .pkl .pk-img{flex-basis:168px;width:168px;min-height:200px}#tbEst .pkl .ac{flex-wrap:wrap}#tbEst .pkl .ac .b{flex:1 1 auto}}
 #rep{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:12}#rep.on{display:flex}#rep .card{max-width:460px;width:100%;margin:0}
 button.b.h-nv{width:100%;margin-top:12px;background:#2fd2ec;color:#06485f;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}.h-nv svg{width:22px;height:22px}
 .h-dia td{padding:20px 4px 6px;border-bottom:0!important;background:transparent!important}.h-dia b{display:block;font-size:19px;font-weight:600;color:var(--ink)}.h-dia span{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--mut)}
@@ -373,7 +373,7 @@ html{-webkit-text-size-adjust:100%}
 <div id="ov"></div>
 <aside id="side">
  <div class="sd-head"><div class="sd-logo" id="sdLogo" hidden><img id="logoImg" alt="Logo da loja"></div><div class="sd-id"><div><h1 id="lojaNome">JLS SOFT</h1><p id="slogan"></p></div><button class="pill" id="goCfg">EDITAR</button></div></div>
- <div id="nav"><button data-t="inicio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Início</span></button><button data-t="venda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg><span>Vender</span></button><button data-t="rel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vendas de hoje</span></button><button data-t="estoque"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Estoque</span></button><button data-t="prod"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Cadastrar produtos</span></button><button data-t="hist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></button><button data-t="fiado"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Fiado</span></button><button data-t="cat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Catálogo</span></button><button data-t="bk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Backup</span></button><button data-t="cfg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Configurações</span></button><button data-t="lixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Lixeira</span></button></div>
+ <div id="nav"><button data-t="inicio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Início</span></button><button data-t="venda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg><span>Vender</span></button><button data-t="rel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></svg><span>Vendas de hoje</span></button><button data-t="estoque"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Estoque</span></button><button data-t="prod"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Cadastrar produtos</span></button><button data-t="hist"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></button><button data-t="fiado"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Fiado</span></button><button data-t="cat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Catálogo</span></button><button data-t="fun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2 .8 3.5 2.6 3.5 5.6"/></svg><span>Funcionários</span></button><button data-t="bk" style="display:none" tabindex="-1" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Backup</span></button><button data-t="cfg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Configurações</span></button><button data-t="lixo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Lixeira</span></button></div>
  <div class="sd-send"><button class="b" id="btnRel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Enviar relatório do dia</button></div>
  <button class="sd-ban" id="bkBan"><span><b>Faça o backup</b><small>Exporte seus dados e fotos</small></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
 </aside>
@@ -490,6 +490,10 @@ html{-webkit-text-size-adjust:100%}
   <div class="fg"><label>Nome<input id="dNome"></label><label>WhatsApp com DDD<input id="dTel" inputmode="tel" placeholder="(11) 99999-9999"></label></div>
   <button class="b" id="addDono">Adicionar proprietário</button><div id="donos" style="margin-top:12px"></div></div>
 </section>
+<section id="fun"><div class="card"><h2>Funcionários</h2><p class="dica">Cadastre quem trabalha na loja.</p>
+  <div class="fg"><label>Nome<input id="fnNm" autocomplete="off"></label><label>Telefone com DDD<input id="fnTl" inputmode="tel" placeholder="(11) 99999-9999"></label></div>
+  <button class="b" id="fnAdd">Adicionar funcionário</button></div>
+ <div class="card"><h2>Lista de funcionários</h2><div id="fnLista"></div></div></section>
 <section id="bk">
  <div class="card" id="bkCard"><h2>Backup</h2>
   <p class="dica">Um só botão guarda tudo: estoque, vendas, fotos, Fiado, proprietários e configurações. Se a nuvem estiver conectada, vai para a nuvem e abre o compartilhar do celular para você mandar o arquivo ao Drive, WhatsApp ou e-mail.</p>
@@ -537,7 +541,7 @@ const normDb=d=>{
  d.sales=d.sales.filter(s=>s&&typeof s=='object').map(s=>({...s,ts:num(s.ts,Date.now()),items:(Array.isArray(s.items)?s.items:[]).filter(i=>i&&typeof i=='object').map(i=>({...i,ref:i.ref==null?'':String(i.ref),marca:i.marca==null?'':String(i.marca),qtd:num(i.qtd,0),preco:num(i.preco,0),custo:num(i.custo,0)})),sub:num(s.sub,num(s.total,0)),desc:num(s.desc,0),total:num(s.total,0),parc:num(s.parc,1)||1,pay:['din','pix','cre','deb','fia'].includes(s.pay)?s.pay:'din'}));
  d.entradas=d.entradas.filter(e=>e&&typeof e=='object').map(e=>({...e,ts:num(e.ts,0),qtd:num(e.qtd,0),custo:num(e.custo,0)}));
  if(!d.cfg||typeof d.cfg!='object'||Array.isArray(d.cfg))d.cfg={};
- if(d.cfg.loja==null)d.cfg.loja='';if(!Array.isArray(d.cfg.donos))d.cfg.donos=[];
+ if(d.cfg.loja==null)d.cfg.loja='';if(!Array.isArray(d.cfg.donos))d.cfg.donos=[];if(!Array.isArray(d.cfg.func))d.cfg.func=[];d.cfg.func=d.cfg.func.filter(f=>f&&typeof f=='object'&&f.nome).map(f=>({...f,id:f.id==null||f.id===''?uid():String(f.id),nome:String(f.nome),tel:String(f.tel==null?'':f.tel)}));
  if(d.lixo!=null&&!Array.isArray(d.lixo))d.lixo=[];
  if(d.fiado!=null&&(typeof d.fiado!='object'||Array.isArray(d.fiado)))delete d.fiado;
  return d};
@@ -600,7 +604,7 @@ document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.
 
 
 /* navegação */
-function show(t){$$('section').forEach(s=>s.classList.toggle('on',s.id==t));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#topTit').textContent=($('#nav button.on')||{textContent:window.pgTit||''}).textContent.trim();document.body.classList.remove('menu');if(window.aba!==t)scrollTo(0,0);window.aba=t;({inicio:rInicio,estoque:rEst,venda:rVenda,cat:rCat,prod:rProd,rel:rRel,hist:rHis,fiado:rFiado,pgdia:rPgDia,cfg:rCfg,lixo:rLixo,bk:rBkTela}[t])()}
+function show(t){$$('section').forEach(s=>s.classList.toggle('on',s.id==t));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#topTit').textContent=($('#nav button.on')||{textContent:window.pgTit||''}).textContent.trim();document.body.classList.remove('menu');if(window.aba!==t)scrollTo(0,0);window.aba=t;({inicio:rInicio,estoque:rEst,venda:rVenda,cat:rCat,prod:rProd,rel:rRel,hist:rHis,fiado:rFiado,pgdia:rPgDia,cfg:rCfg,lixo:rLixo,bk:rBkTela,fun:rFun}[t])()}
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 
 /* estoque */
@@ -909,7 +913,7 @@ function vendaLiq(s){const g=s.items.map(i=>i.qtd*i.preco);if(!(s.desc>0))return
  const o=g.map(x=>r2(x*T/G));if(o.length>1){o[o.length-1]=r2(T-o.slice(0,-1).reduce((a,b)=>a+b,0))}else o[0]=T;return o}
 
 /* lixeira */
-const LX=()=>db.lixo=db.lixo||[],LXN={prod:'Produto',venda:'Venda',entrada:'Lançamento de estoque',fmov:'Fiado · compra/pagamento',cliente:'Cliente do Fiado',dono:'Proprietário',ano:'Ano do histórico de lucros'};
+const LX=()=>db.lixo=db.lixo||[],LXN={prod:'Produto',venda:'Venda',entrada:'Lançamento de estoque',fmov:'Fiado · compra/pagamento',cliente:'Cliente do Fiado',dono:'Proprietário',func:'Funcionário',ano:'Ano do histórico de lucros'};
 function lixoAdd(tipo,rot,dado){const L=LX();L.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tipo,ts:Date.now(),rot,dado:JSON.parse(JSON.stringify(dado))});if(L.length>100)L.length=100}
 const LXR={
  prod(d){if(db.prods.some(p=>p.id==d.id))return 'Já existe um produto com este código.';db.cfg.exc=(db.cfg.exc||[]).filter(k=>k!='P|'+d.id);db.prods.push(d)},
@@ -926,6 +930,7 @@ const LXR={
  fmov(d){if(!FP.volta(d.movs))return 'Não foi possível: o cliente do Fiado não existe mais. Recupere o cliente primeiro.'},
  cliente(d){FP.voltaCli(d.c,d.movs)},
  dono(d){db.cfg.donos.push(d)},
+ func(d){db.cfg.func=db.cfg.func||[];if(!db.cfg.func.some(x=>x.id==d.id))db.cfg.func.push(d)},
  ano(d){const y=d.y;db.cfg.lucroOcultos=(db.cfg.lucroOcultos||[]).filter(a=>a!=y);if(d.anos){db.cfg.lucroAnos=db.cfg.lucroAnos||[];if(!db.cfg.lucroAnos.includes(y))db.cfg.lucroAnos.push(y)}db.cfg.lucroManual=Object.assign(db.cfg.lucroManual||{},d.manual||{})}
 };
 function rLixo(){const L=LX(),f=ts=>dtLong(ts);
@@ -2498,6 +2503,7 @@ function mesclarDb(d){
  const c=d.cfg||{};
  ['loja','slogan','logo','insta'].forEach(k=>{if(!db.cfg[k]&&c[k])db.cfg[k]=c[k]});
  (c.donos||[]).forEach(o=>{if(!db.cfg.donos.some(x=>String(x.tel).replace(/\D/g,'')==String(o.tel).replace(/\D/g,'')))db.cfg.donos.push(o)});
+ db.cfg.func=db.cfg.func||[];(c.func||[]).forEach(o=>{if(!db.cfg.func.some(x=>x.id==o.id||(String(x.tel).replace(/\D/g,'')==String(o.tel).replace(/\D/g,'')&&x.nome==o.nome)))db.cfg.func.push(o)});
  mesclaFiado(d);ajustaVinculos();return n}
 function snapLista(){const L=$('#snL'),A=snapLer();
  L.innerHTML=A.length?'<p class="dica" style="margin:10px 0 4px">O sistema guarda aqui uma cópia por dia e antes de qualquer troca de dados. Restaurar traz de volta os produtos, vendas e Fiado dessa cópia (as fotos que já estão no aparelho ficam).</p>'+A.map((s,i)=>'<div class="row" style="align-items:center;margin:8px 0"><div style="flex:1;font-size:14px"><b>'+new Date(s.ts).toLocaleString('pt-BR')+'</b><br><span style="font-size:12px;color:var(--mut)">'+s.motivo+' · '+s.d.prods.length+' produto(s), '+s.d.sales.length+' venda(s)</span></div><button class="b" data-snr="'+i+'" type="button">Restaurar</button></div>').join(''):'<p class="dica" style="margin:10px 0 0">Ainda não há cópias neste aparelho. A primeira é feita automaticamente quando o sistema tiver dados.</p>'}
@@ -2663,7 +2669,7 @@ async function fbMesclar(m){fbStatus('Juntando as alterações dos dois aparelho
  Re.forEach(e=>{if(!ex.has('E|'+kE(e))&&!le.has(kE(e))){db.entradas.push(e);le.add(kE(e));if(loc[e.pid])loc[e.pid].qtd+=e.qtd}});
  Rp.forEach(p=>{if(!ids.has(p.id)&&!ex.has('P|'+p.id))db.prods.push(p)});
  db.cfg.ultVenda=Math.max(+db.cfg.ultVenda||0,+(d.cfg&&d.cfg.ultVenda)||0);db.sales.sort((a,b)=>a.ts-b.ts);db.entradas.sort((a,b)=>a.ts-b.ts);mesclaFiado(d);ajustaVinculos();
- const c=d.cfg||{};db.cfg.donos=db.cfg.donos||[];(c.donos||[]).forEach(o=>{if(!db.cfg.donos.some(x=>x.tel==o.tel&&x.nome==o.nome))db.cfg.donos.push(o)});
+ const c=d.cfg||{};db.cfg.donos=db.cfg.donos||[];(c.donos||[]).forEach(o=>{if(!db.cfg.donos.some(x=>x.tel==o.tel&&x.nome==o.nome))db.cfg.donos.push(o)});db.cfg.func=db.cfg.func||[];(c.func||[]).forEach(o=>{if(!db.cfg.func.some(x=>x.id==o.id||(x.tel==o.tel&&x.nome==o.nome)))db.cfg.func.push(o)});
  if(!db.cfg.loja&&c.loja)db.cfg.loja=c.loja;if(!db.cfg.slogan&&c.slogan)db.cfg.slogan=c.slogan;if(!db.cfg.insta&&c.insta)db.cfg.insta=c.insta;if(!db.cfg.logo&&logo)db.cfg.logo=logo;
  db.cfg.atualizado=Math.max(Date.now(),m.atualizado+1);salvaLocal();await fbEnviar();fbRecarrega()}
 async function fbSincronizar(){await idbHyd;const c=FBc();if(!c||!c.refresh||fbBusy)return;
@@ -2742,6 +2748,12 @@ show('inicio');fotoInit();
  $$('#cfg > .card').forEach(c=>{const h=c.querySelector(':scope > h2');if(!h)return;const k=h.textContent.trim();if(sec[k]&&!c.previousElementSibling?.classList.contains('cfg-sec')){const d=document.createElement('div');d.className='cfg-sec';d.textContent=sec[k];c.before(d)}})})();
 
 /* Backup unificado: partes da nuvem só aparecem com a nuvem conectada */
+function rFun(){const L=(db.cfg.func=db.cfg.func||[]).slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+ $('#fnLista').innerHTML=L.map(f=>`<div class="cl"><div>${esc(f.nome)}<small style="display:block;color:var(--mut)">${esc(FP.fmtTel(f.tel)||'sem telefone')}</small></div><button class="b d sm" onclick="delFun('${esc(f.id)}')">Remover</button></div>`).join('')||'<div class="vazio">Nenhum funcionário cadastrado.</div>'}
+function delFun(id){const i=db.cfg.func.findIndex(x=>x.id==id);if(i<0)return;const o=db.cfg.func[i];if(!confirm('Remover o funcionário "'+o.nome+'"? Ele vai para a Lixeira.'))return;lixoAdd('func',o.nome+' · '+o.tel,o);db.cfg.func.splice(i,1);save();rFun()}
+$('#fnAdd').onclick=()=>{const n=$('#fnNm').value.trim(),t=$('#fnTl').value.trim(),d=t.replace(/\D/g,'');if(!n)return alert('Informe o nome do funcionário.');if(d.length<10)return alert('Informe o telefone com DDD.');
+ db.cfg.func=db.cfg.func||[];if(db.cfg.func.some(x=>x.nome.toLowerCase()==n.toLowerCase()&&String(x.tel).replace(/\D/g,'')==d))return alert('Esse funcionário já está cadastrado.');
+ db.cfg.func.push({id:uid(),nome:n,tel:t});save();$('#fnNm').value=$('#fnTl').value='';rFun()};
 function rBkTela(){rFb();bkVis();rBkHoraTxt();rBkAviso()}
 function bkVis(){const on=fbOn();$$('.bkN').forEach(e=>e.hidden=!on)}
 (function(){const o=rFb;rFb=function(){const r=o.apply(this,arguments);bkVis();return r}})();bkVis();
